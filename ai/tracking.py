@@ -51,18 +51,28 @@ class Run:
             self.restored = saved["state"]
             version, values, gaussian = saved["python_rng"]
             random.setstate((version, tuple(values), gaussian))
+            # Keep an interrupted final record separate from the first resumed update.
+            if log.exists() and log.stat().st_size:
+                with log.open("rb+") as stream:
+                    stream.seek(-1, os.SEEK_END)
+                    if stream.read(1) != b"\n":
+                        stream.write(b"\n")
         elif self.path.exists() or log.exists():
             raise FileExistsError("Use resume=True or choose a new run directory")
         self._last_save = time.monotonic()
         self._log = log.open("a" if resume else "x", encoding="utf-8")
 
-    def update(self, *, loss, lr, seconds, episode, snapshot):
+    def update(self, *, loss, lr, seconds, episode, snapshot, metrics=None):
         """Call once immediately after each parameter update, not once per game."""
         if self.step >= self.target:
             raise ValueError("Update target already reached")
         self.step += 1
         row = dict(time=_timestamp(), session=self.session, step=self.step,
                    target=self.target, loss=loss, lr=lr, seconds=seconds, episode=episode)
+        if metrics:
+            if row.keys() & metrics.keys():
+                raise ValueError("Extra metrics cannot replace standard log fields")
+            row.update(metrics)
         self._log.write(json.dumps(row, allow_nan=False) + "\n")
         self._log.flush()
         if (self.step in (1, self.target)

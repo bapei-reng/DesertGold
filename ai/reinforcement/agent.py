@@ -22,4 +22,5 @@ class Agent(FixedAgent):
             self.model = LinearQ.load(data["model"])
 
     def choose_at_mine(self, state):
-        return self.model.choose(state)
+        action, self.last_scores, _ = self.model.decide(state)
+        return action

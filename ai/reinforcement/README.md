@@ -4,7 +4,7 @@
 
 ## 1. 笔记本启动
 
-Python 3.10+ 标准库，单进程 CPU。先在含有 `game.gd` 的根目录打开 PowerShell，无需游戏或 GPU。
+Python 3.10+，单进程 CPU。训练、评测和数据核对只依赖标准库。生成 PNG 另需 Matplotlib 3.6+，缺包时保留数据并在清单注明。先在含有 `game.gd` 的根目录打开 PowerShell，无需游戏或 GPU。
 
 ```powershell
 python -m ai.smoke
@@ -12,7 +12,7 @@ python -m unittest discover -s ai/tests
 python -m ai.reinforcement.train
 ```
 
-默认训练 100,000 次参数更新，使用风险特征，随机种子 17，结果写入 `runs/aq-17/`。第一次跑完后不要对同一个目录重新开跑。恢复原实验用下面的命令。
+默认训练 100,000 次参数更新，使用风险特征，随机种子 17，结果写入 `runs/aq-17/`。训练结束自动用最佳权重和固定采三次基线跑完 1,000 局公开验证，导出报告并校验。看到 `Audit passed` 后打开 `runs/aq-17/report-validation-1000/REPORT.md`。测试集保持封存。第一次跑完后不要对同一个目录重新开跑。恢复原实验用下面的命令。
 
 ```powershell
 python -m ai.reinforcement.train --resume
@@ -76,10 +76,38 @@ python -m ai.evaluate --agent a --model runs/aq-route-17/best.json --split valid
 | 本地文件 | 用途 |
 |---|---|
 | `config.json` | 固定的超参数和种子划分版本 |
-| `updates.jsonl` | 每个更新立即写入并刷新，含 UTC 时间、完成与目标步数、损失、学习率、耗时和对局编号 |
+| `manifest.json` | 代码版本、环境、训练参数、命令、会话起止进度、恢复时采样状态、训练耗时、最佳步与文件 SHA-256 |
+| `updates.jsonl` | 每次更新立即写入并刷新，含 UTC 时间、会话、完成与目标步数、损失、学习率、耗时、对局编号、ε、有符号 δ、动作、更新前 Q、随机探索标志、强制标志、原始奖励和终局标志 |
+| `first.json` | 首步完整恢复点，独立保留。日常续训读取 latest.json |
 | `latest.json` | 恢复专用。第 1 步、之后约每 30 分钟、验证后和计划暂停时原子保存。含模型、更新计划进度、随机状态、当前局种子与动作序列、验证历史。线性更新没有额外的动量或混合精度状态 |
 | `validation.csv` | 每次验证的均分、带金率、空手率、死亡率等，适合在 PPT 中绘图 |
+| `rl_diagnostics.csv`、`weights/` | 验证、暂停或恢复分界处的区间统计及权重。平均绝对 TD 误差覆盖所有更新，Q 均值和自主选择、探索次数只统计两种动作都可用时，强制返程另计 |
 | `best.json` | 验证集均分最高的冻结模型，第一次验证后才出现 |
 | `final.json` | 达到目标更新数时的末轮冻结模型 |
 
 控制台的 `step` 为已完成更新，`saved` 为当时可恢复更新。恢复后日志保留原记录，新进程有新的 session。更新耗时不含验证和磁盘保存，末行吞吐量包含本次运行期间的验证耗时。训练目录受 Git 忽略，不会随代码提交。
+
+训练时可用 `Get-Content runs/aq-17/updates.jsonl -Tail 1` 查看最近完成的步数和时间。用 `(Get-Content -Raw -Encoding UTF8 runs/aq-17/latest.json | ConvertFrom-Json).step` 查看可恢复步数。异常重启后日志中可能有旧会话的重复步号，分析按诊断表的 session 和闭区间 step_start 到 step_end 取对应行。合并区间均值需按实际分母加权。
+
+## 5. 自动报告与 PPT
+
+依照 [A 组记录规范](../../results/approximate_q/README.md) 和 [公共字段](../../results/FIELDS.md)。默认报告目录中 A 在根目录，固定采三次在 `fixed/`，对照表中 b 列代表该基线。B 组模型交付后另按 [配对规范](../../results/comparison/README.md) 用真实结果比较。
+
+| 要回答的问题 | 报告里的证据 |
+|---|---|
+| 模型怎么选出来的 | `manifest.json`、`validation.csv`、`rl_diagnostics.csv`，以及 figures 下的 validation、learning、weights 三张图 |
+| 每局发生了什么 | `episodes.csv`、`episode_details.csv`、`summary.json`，含到矿前失败。完整评测的每个原始动作见 `trajectories.jsonl.gz`，从第 0 天开始。训练只抽取第 1 局及每 1,000 局中已完成的指定局，按原始选择重放并检查动作和终分，写入 `training_samples.jsonl.gz` |
+| 为什么返程 | `decisions.jsonl.gz`、`q_contributions.csv`、`cases.md` 和对应案例图。用 run_id、split、open、seed、step_index 关联。评测 ε=0，Q 的单位是原始分除以 10,000，强制动作无双动作估值。贡献和等于两动作 Q 差，正值支持采金，负值支持返程 |
+| 两个冻结版本差在哪 | `model_comparison.csv`、`paired.csv`、`paired_summary.json`、`figures/outcomes.png`、`figures/paired.png`。每局按同一环境种子配对，区间使用种子 17 重采样 10,000 次 |
+| 能否复查 | `audit.json` 含更新、断点、验证、逐步轨迹、特征贡献和配对核对结果。出现 `INCOMPLETE` 时不要引用报告，先看报错。程序会拒绝覆盖已有报告 |
+
+下方命令按需独立使用。第一条重查已导出的评测数据。第二条读回训练记录和最佳权重，在新目录重建整份验证报告，无需重训。第三条复查开发种子 0–99。最后一条在三个特征组都跑完后对比同预算、同训练种子的验证均分、带金率与空手率。
+
+```powershell
+python -m ai.reinforcement.audit runs/aq-17/report-validation-1000
+python -m ai.reinforcement.report --run runs/aq-17 --split validation --out runs/aq-17/validation-copy
+python -m ai.reinforcement.report --run runs/aq-17 --split train --limit 100
+python -m ai.reinforcement.plots runs/aq-basic-17 runs/aq-route-17 runs/aq-17 --out runs/ablation-17
+```
+
+**双方冻结模型、约定样本数后再执行终测。** 选定的目录若为 `runs/aq-17`，使用 `python -m ai.reinforcement.report --run runs/aq-17 --split test`。默认完整 5,000 局；仅在双方事先约好缩减时加 `--limit 500`。保留本地原始目录，按 [上传边界](../../results/README.md) 挑选脱敏后的结果。权重、原始日志、断点和完整大轨迹留在本地。

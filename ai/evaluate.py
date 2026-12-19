@@ -13,7 +13,7 @@ from .env import DesertGoldEnv
 from .splits import SPLITS
 
 
-def play(agent, seed, open=True):
+def play(agent, seed, open=True, *, observer=None):
     env = DesertGoldEnv()
     agent.reset()
     state = env.reset(seed, open=open)
@@ -22,12 +22,16 @@ def play(agent, seed, open=True):
     for step in range(1, 201):
         start = time.perf_counter_ns()
         action = agent.select_action(state)
-        elapsed += time.perf_counter_ns() - start
+        decision_ns = time.perf_counter_ns() - start
+        elapsed += decision_ns
+        before = state
         try:
-            state, _, done, _ = env.step(action)
+            state, reward, done, info = env.step(action)
         except ValueError as error:
             raise ValueError(f"seed {seed}, step {step}: {error}") from error
         reached |= state["pos"] == 48 and state["end"] == ""
+        if observer is not None:
+            observer(step, before, action, state, reward, done, info, decision_ns)
         if done:
             settled = state["end"] == "已结算"
             return dict(seed=seed, open=open, score=state["score"], day=state["day"],

@@ -26,14 +26,18 @@ class LinearQ:
         return scores
 
     def choose(self, state, epsilon=0.0):
+        return self.decide(state, epsilon)[0]
+
+    def decide(self, state, epsilon=0.0):
+        """Return action, pre-update scores and whether the random branch ran."""
         allowed = options(state)
         if not allowed:
             raise ValueError("Expected a live mine decision")
-        if epsilon and random.random() < epsilon:
-            return random.choice(allowed)
         scores = self.values(state)
+        if epsilon and random.random() < epsilon:
+            return random.choice(allowed), scores, len(allowed) > 1
         # options() lists return first, so evaluation ties are deterministic.
-        return max(scores, key=scores.get)
+        return max(scores, key=scores.get), scores, False
 
     def update(self, state, action, reward, next_state, done, *, lr, gamma=1.0):
         if action not in options(state):
