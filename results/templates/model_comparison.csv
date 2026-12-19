@@ -1,0 +1,1 @@
+run_id,agent,variant,training_rng,split,open,seed_first,seed_last,episodes,mean_score,score_sd,mine_count,mine_rate,mean_score_given_mine,settled_count,mean_score_given_settlement,gold_rate,empty_rate,death_rate,timeout_rate,mean_mining_count,mean_gold_returned,return_count,mean_return_day,mean_settlement_day,mean_decision_ms

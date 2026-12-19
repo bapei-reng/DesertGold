@@ -1,0 +1,20 @@
+{
+  "run_id": null,
+  "split": null,
+  "open": null,
+  "seed": null,
+  "step_index": null,
+  "day": null,
+  "pos": null,
+  "food": null,
+  "water": null,
+  "gold": null,
+  "weather": null,
+  "choices": [],
+  "choice": null,
+  "forced": null,
+  "value_mine": null,
+  "value_return": null,
+  "value_unit": null,
+  "diagnostics": {}
+}
