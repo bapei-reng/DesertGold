@@ -1,0 +1,53 @@
+{
+  "run_id": null,
+  "split": null,
+  "open": null,
+  "seed": null,
+  "step_index": null,
+  "before": {
+    "day": null,
+    "pos": null,
+    "region": null,
+    "weather": null,
+    "food": null,
+    "water": null,
+    "gold": null,
+    "money": null,
+    "tent": null,
+    "compass": null,
+    "load": null,
+    "price": null,
+    "arrival": null
+  },
+  "legal": {
+    "moves": [],
+    "actions": [],
+    "buy": {}
+  },
+  "action": {
+    "action": null
+  },
+  "after": {
+    "day": null,
+    "pos": null,
+    "region": null,
+    "weather": null,
+    "food": null,
+    "water": null,
+    "gold": null,
+    "money": null,
+    "tent": null,
+    "compass": null,
+    "load": null,
+    "price": null,
+    "arrival": null
+  },
+  "landing_weather": null,
+  "span": null,
+  "day_delta": null,
+  "reward": null,
+  "done": null,
+  "end": null,
+  "score": null,
+  "decision_ns": null
+}

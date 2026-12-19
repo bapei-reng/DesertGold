@@ -1,0 +1,18 @@
+{
+  "run_id_a": null,
+  "run_id_b": null,
+  "split": null,
+  "open": null,
+  "pairs": null,
+  "mean_a_minus_b": null,
+  "a_wins": null,
+  "ties": null,
+  "b_wins": null,
+  "interval_95": {
+    "method": null,
+    "resamples": null,
+    "rng_seed": null,
+    "lower": null,
+    "upper": null
+  }
+}

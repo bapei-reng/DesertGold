@@ -1,0 +1,16 @@
+{
+  "agent": null,
+  "split": null,
+  "open": null,
+  "episodes_per_sec": null,
+  "episodes": null,
+  "mean_score": null,
+  "mine_count": null,
+  "mine_rate": null,
+  "mean_score_given_mine": null,
+  "gold_rate": null,
+  "empty_rate": null,
+  "death_rate": null,
+  "timeout_rate": null,
+  "mean_decision_ms": null
+}
