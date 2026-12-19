@@ -29,7 +29,7 @@ python -m unittest discover -s ai/tests -v
 第一轮只改各自 `Agent.choose_at_mine(state)`。候选值是字符串 `"mine"` 和 `"return"`。前者采一次后再决策，后者按固定路线一直返营并主动结算。没有合法采金机会时公共策略自动返程。游戏客户端只接受单步动作，不能直接把 `"return"` 发给客户端。
 
 - A 负责训练入口和 Q 权重。B 负责规划、天气和回归训练。两人都在各自的 `Agent` 构造时加载冻结版本，评估中关闭探索和参数更新。若覆盖 `reset()`，调用 `super().reset()` 清空返程状态。
-- 当前 A、B 是可运行的占位示例，都调用固定采三次的基线，评测中标为 `a_stub`、`b_stub`。接入真实策略后再把本类的 `placeholder` 改为 `False`。
+- A 已接入 [近似 Q 学习训练与特征实验](reinforcement/README.md)。先运行 `python -m ai.reinforcement.train`，再评测 A，默认读取 `runs/aq-17/best.json`。B 的占位策略在评测中标为 `b_stub`，接入真实策略后再把本类的 `placeholder` 改为 `False`。
 - 天气入口留给 B 实现，当前调用会明确抛出 `NotImplementedError`。B 完成前 A 可独立使用基础特征。每局调用一次 `weather.reset()`。预测只接收可见状态，重复查询同一历史不能重复更新。用 `ai.contracts.validate_forecast(rows)` 检查 4 行 3 列及归一化。行顺序为西北、东北、西南、东南，列顺序为晴、高温、沙尘暴。`horizon` 按行动日计，0 表示今天。
 
 ## 离线开发的两个入口
@@ -38,7 +38,7 @@ python -m unittest discover -s ai/tests -v
 
 ```python
 from ai.common import MineTask, options
-from ai.reinforcement.agent import Agent  # B 换成 ai.planning.agent
+from ai.common import FixedAgent as Agent  # 训练后可改为 from ai.reinforcement.agent import Agent
 from ai.splits import SPLITS
 
 agent, task = Agent(), MineTask()

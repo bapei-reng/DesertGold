@@ -51,10 +51,10 @@ def summarize(rows):
                 mean_decision_ms=sum(r["decision_ns"] for r in rows) / steps / 1e6)
 
 
-def make_agent(name):
+def make_agent(name, model=None):
     if name == "a":
         from .reinforcement.agent import Agent
-        return Agent()
+        return Agent(model)
     if name == "b":
         from .planning.agent import Agent
         return Agent()
@@ -62,12 +62,15 @@ def make_agent(name):
         return CashAgent()
     if name == "fixed":
         return FixedAgent()
+    if name == "return":
+        return FixedAgent(count=0)
     raise ValueError(f"Unknown agent: {name}")
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--agent", choices=["fixed", "cash", "a", "b"], default="fixed")
+    parser.add_argument("--agent", choices=["fixed", "return", "cash", "a", "b"], default="fixed")
+    parser.add_argument("--model", type=Path, help="A's frozen best.json or final.json")
     parser.add_argument("--split", choices=SPLITS, default="validation")
     parser.add_argument("--limit", type=int, help="first N seeds, default entire split")
     parser.add_argument("--hidden", action="store_true")
@@ -78,7 +81,9 @@ def main():
         if not 1 <= args.limit <= len(seeds):
             parser.error("limit must be within the split")
         seeds = seeds[:args.limit]
-    agent = make_agent(args.agent)
+    if args.model and args.agent != "a":
+        parser.error("--model currently applies to --agent a only")
+    agent = make_agent(args.agent, args.model)
     if getattr(agent, "placeholder", False):
         print("WARNING: integration stub using the fixed baseline. No model loaded.",
               file=sys.stderr)
