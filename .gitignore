@@ -23,3 +23,16 @@ mono_crash.*.json
 *.exe
 # Uncomment if your project does not version PCK files as runtime dependencies.
 # *.pck
+
+# Local Python environments, experiment artifacts and model files
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
+/runs/
+/ai/runs/
+/ai/checkpoints/
+/ai/results/
+*.pt
+*.pth
+*.ckpt

@@ -1,4 +1,9 @@
 # 沙漠掘金 | Godot 4.5
+
+**AI 开发入口**　[安装与自测、A/B 接入、离线评测](ai/README.md) · [双人分工与实验约定](AI_COLLABORATION.md)
+
+在仓库根目录运行 `python -m ai.smoke` 可离线检查公共接口。Python 3.10+，无需启动游戏或安装第三方包。
+
 导入 project.godot 后按 F5。按 Ctrl+I 开启或关闭本机 AI，或启动时附加 -- --ai。无需安装插件。只允许一个客户端，信任本机程序时开启，关闭接口会断开连接。手动和程序操作共享实时进度，reset 会替换存档。
 
 在工程目录运行 python client.py 只读取状态。接入自己的策略时可使用
