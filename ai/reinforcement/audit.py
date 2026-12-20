@@ -81,7 +81,7 @@ def audit_games(folder, meta):
                     require(d and (d["seed"], d["step_index"]) == key, f"Decision gap {key}")
                     require(d["choice"] == ("return" if action == "move" else action)
                             and d["choice"] in d["choices"], f"Action mismatch {key}")
-                    if d["choice"] == "return":
+                    if d["choice"] == "return" and departure is None:
                         departure = before["day"]
                     if is_a and not d["forced"]:
                         group, items = next(groups, (None, ()))
