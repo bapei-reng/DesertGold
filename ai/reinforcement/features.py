@@ -29,7 +29,8 @@ def extract(s, action, group):
         return x
 
     terrain = s["map"]
-    home = route(terrain)[-2::-1]  # exclude the mine, include camp
+    path = s.get("planned_route") or route(terrain)
+    home = path[-2::-1]  # exclude the mine, include camp
     days = sum(2 if terrain[i] == "pass" else 1 for i in home)
     # Each move consumes only once. On reaching water, the player must still be alive.
     stops = [n for n, i in enumerate(home, 1) if terrain[i] == "oasis"] + [len(home)]

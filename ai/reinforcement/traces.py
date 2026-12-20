@@ -99,6 +99,8 @@ class Trace:
             if not forced:
                 scores = self.agent.last_scores
                 unit = "game_score/10000"
+                if self.meta.get("extension"):
+                    s = dict(s, planned_route=self.agent.path)
                 rows = list(contribution_rows(self.agent.model, s, key))
                 if not math.isclose(sum(r["contribution"] for r in rows),
                                     scores[MINE] - scores[RETURN], abs_tol=1e-9):

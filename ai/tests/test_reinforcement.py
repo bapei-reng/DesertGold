@@ -55,6 +55,26 @@ class ApproximateQTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             extract(dict(self.s, matrix=None), RETURN, "supply")
 
+    def test_expedition_uses_shortest_routes_and_no_free_cash(self):
+        from ai.reinforcement.expedition import Expedition, PATHS
+        from ai.common import route
+        from ai.env import NEAR
+        for path in PATHS:
+            self.assertEqual((path[0], path[-1], len(path)), (0, 48, 13))
+            self.assertTrue(all(b in NEAR[a] for a, b in zip(path, path[1:])))
+        self.assertIn(route(self.s["map"]), PATHS)
+        decisions = []
+        model = LinearQ("supply")
+        policy = Expedition(model, departures=decisions)
+        control = Expedition(model, reroute=False, gate=False)
+        for seed in range(20):
+            self.assertEqual(play(control, seed)["score"], play(Agent(model), seed)["score"])
+            game = play(policy, seed)
+            if policy.declined:
+                self.assertEqual((game["score"], game["day"], game["end"]), (0, 1, "已结算"))
+        self.assertTrue(any(d["declined"] for d in decisions))
+        self.assertTrue(any(not d["declined"] for d in decisions))
+
     def test_td_target_and_action_specific_weights(self):
         model = LinearQ("basic")
         model.weights[RETURN]["bias"] = 0.5
