@@ -3,7 +3,9 @@
 from ai.common import MINE, route
 from ai.env import price
 
-FEATURE_SETS = ("basic", "route", "risk")
+from .supply import supply_features
+
+FEATURE_SETS = ("basic", "route", "risk", "supply")
 
 
 def clip(x):
@@ -65,4 +67,11 @@ def extract(s, action, group):
     # Local indicators let a linear model learn sharp changes near resource boundaries.
     for threshold in (-3, 0, 3):
         x[f"margin_gt_{threshold}"] = float(margin > threshold)
+    if group == "supply":
+        if not s.get("matrix"):
+            raise ValueError("Supply features require the public weather matrix")
+        # Reduce the influence of correlated raw features on the linear TD step.
+        x = {k: v * .15 for k, v in x.items()}
+        x["bias"] = 1.
+        x.update(supply_features(s, mine, food, water, sale, home, stops, value))
     return x

@@ -22,7 +22,8 @@ class ApproximateQTests(unittest.TestCase):
 
     def test_features_use_only_observations(self):
         s = self.s
-        visible = ("food", "water", "load", "map", "weather", "history", "tent", "gold", "day")
+        visible = ("food", "water", "load", "map", "weather", "history", "tent", "gold", "day",
+                   "compass", "matrix", "pos")
         restricted = {k: s[k] for k in visible}
         previous = set()
         for group in FEATURE_SETS:
@@ -35,11 +36,24 @@ class ApproximateQTests(unittest.TestCase):
         now = extract(s, RETURN, "risk")
         self.assertEqual(now["first_leg"], 3 / 12)
         self.assertEqual(now["slack"], 1)
-        self.assertAlmostEqual(x["slack"], 5 / 6)
-        self.assertEqual(x["sale_value"], 4500 / 12500)
+        mined = extract(s, MINE, "risk")
+        self.assertAlmostEqual(mined["slack"], 5 / 6)
+        self.assertEqual(mined["sale_value"], 4500 / 12500)
         thirsty = dict(s, water=6, weather=1)
         self.assertEqual(extract(thirsty, MINE, "risk")["instant_fail"], 1)
         self.assertEqual(extract(thirsty, RETURN, "risk")["instant_fail"], 0)
+
+    def test_supply_budget_and_information(self):
+        from ai.reinforcement.supply import feasible, enough
+        self.assertAlmostEqual(enough(3, 1, .5), .5)
+        self.assertEqual(feasible(3, 0, .5, 1.), 0)
+        self.assertAlmostEqual(feasible(3, 0, .5, 0.), .25)
+        self.assertEqual(extract(dict(self.s, food=12), RETURN, "supply")["p_food"], 0.)
+        self.assertEqual(extract(dict(self.s, water=3), RETURN, "supply")["p_water"], 0.)
+        self.assertEqual(extract(self.s, RETURN, "supply"),
+                         extract(dict(self.s, seed=42), RETURN, "supply"))
+        with self.assertRaises(ValueError):
+            extract(dict(self.s, matrix=None), RETURN, "supply")
 
     def test_td_target_and_action_specific_weights(self):
         model = LinearQ("basic")
