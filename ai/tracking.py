@@ -20,7 +20,16 @@ def _atomic_json(path, data):
             json.dump(data, f, ensure_ascii=False, allow_nan=False)
             f.flush()
             os.fsync(f.fileno())
-        os.replace(tmp, path)
+        # Windows can deny replacement while a monitor briefly reads latest.json.
+        # Keep the previous complete checkpoint intact throughout retries.
+        for attempt in range(7):
+            try:
+                os.replace(tmp, path)
+                break
+            except PermissionError:
+                if os.name != "nt" or attempt == 6:
+                    raise
+                time.sleep(.025 * (2 ** attempt))
     finally:
         tmp.unlink(missing_ok=True)
 
