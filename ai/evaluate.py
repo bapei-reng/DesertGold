@@ -56,6 +56,9 @@ def summarize(rows):
 
 
 def make_agent(name, model=None):
+    if name == "voyager":
+        from .reinforcement.voyager import Voyager
+        return Voyager(model or Path("runs/tuning-1220/s-fast17/best.json"))
     if name == "a":
         from .reinforcement.agent import Agent
         return Agent(model)
@@ -73,8 +76,8 @@ def make_agent(name, model=None):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--agent", choices=["fixed", "return", "cash", "a", "b"], default="fixed")
-    parser.add_argument("--model", type=Path, help="A's frozen best.json or final.json")
+    parser.add_argument("--agent", choices=["fixed", "return", "cash", "a", "voyager", "b"], default="fixed")
+    parser.add_argument("--model", type=Path, help="Frozen weights for a or voyager")
     parser.add_argument("--split", choices=SPLITS, default="validation")
     parser.add_argument("--limit", type=int, help="first N seeds, default entire split")
     parser.add_argument("--hidden", action="store_true")
@@ -85,8 +88,10 @@ def main():
         if not 1 <= args.limit <= len(seeds):
             parser.error("limit must be within the split")
         seeds = seeds[:args.limit]
-    if args.model and args.agent != "a":
-        parser.error("--model currently applies to --agent a only")
+    if args.model and args.agent not in ("a", "voyager"):
+        parser.error("--model applies to --agent a or voyager")
+    if args.agent == "voyager" and args.hidden:
+        parser.error("voyager requires a public weather matrix")
     agent = make_agent(args.agent, args.model)
     if getattr(agent, "placeholder", False):
         print("WARNING: integration stub using the fixed baseline. No model loaded.",

@@ -1,5 +1,20 @@
 # A 组｜近似 Q 学习与特征工程
 
+## 自主采购与每局出发
+
+独立扩展策略 `Voyager` 在公开模式下搜索出发物资和往返路线，实际出发后才能根据风险撤回。到矿后沿用冻结的 Supply 线性 Q 权重。默认使用本地 `runs/tuning-1220/s-fast17/best.json`。请在仓库根目录运行。完整报告使用新目录，避免覆盖旧记录。
+
+```powershell
+python -m ai.evaluate --agent voyager --split validation
+python -m ai.reinforcement.voyage_report --run runs/tuning-1220/s-fast17 --out runs/voyager-repeat-17
+```
+
+将 `s-fast17` 换成 `s-fast29` 或 `s-fast43` 可使用其他重复的模型。若从新克隆的代码重训，先执行下节的 Supply 训练命令，再把产出的目录传给 `--run`，或向公共评测器显式传 `--model 路径/best.json`。
+
+平衡版默认 `--progress 7 --threshold 0.10`，表示离营地的曼哈顿距离达到 7 格，且继续去矿、采一次再返营的存活估计低于 10% 时可以撤回。深入版为 `--progress 8 --threshold 0.05`，禁止提前返营的版本为 `--threshold 0`。所有版本都需要离开营地，有机会就补水。估算采用公开天气频率和资源消耗近似，真实结算按原环境规则。规划器尝试多种采购与路线组合，给定食物量时优先保障首段用水，未实现村庄采购。
+
+查看 `voyages.csv` 可核对每局采购、计划路线、实际落点、风暴偏移、补水、撤回时的日期、位置、剩余资源和风险估计。检查 `audit.json` 中的 departed、min_distance、retreat、retreat_safe 和 reached。扩展实验和固定路线的 A/B 主实验单列。
+
 ## 12 月 20 日新增实验
 
 原默认配置和目录不变。新特征组 `supply` 只适用于公开矩阵模式，在原有风险特征上增加粮水存活概率、到达下个绿洲的风险、负重约束下补水能力与黄金收益的交互。以公开转移矩阵估算天气频率，用二项分布近似每段的额外消耗次数。首个落点在当前区域时，返程使用当天已知天气，多采一次后使用一步转移概率。概率是线性模型的输入，禁止用真实后续天气校正。
