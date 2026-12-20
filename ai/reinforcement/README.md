@@ -1,5 +1,19 @@
 # A 组｜近似 Q 学习与特征工程
 
+## Ranger 公开模式扩展
+
+在 Voyager 上加入采购时的退路评估、金山两种行动的天气转移估值和返程动态改道。保持每局出发、主动撤回前距营地至少 7 格。该版本用已有的 Supply 权重，在推理时融合 15% 冻结 Q 值和 85% 返程估值。使用独立目录与固定规则对照组分开报告。仅需 Python 标准库。
+
+```powershell
+python -m ai.evaluate --agent ranger --split validation
+python -m ai.reinforcement.voyage_report --ranger --run runs/tuning-1220/s-fast17 --out runs/ranger-repeat-17
+python -m ai.reinforcement.voyage_report --ranger --threshold 0.10 --run runs/tuning-1220/s-fast17 --out runs/active-repeat-17
+```
+
+第一条复查公开验证成绩，第二条生成完整报告数据，第三条沿用旧版 10% 的途中撤回阈值以提高到矿率。Ranger 默认阈值 25%。同一批环境种子和三份模型可复查 `runs/ranger-1220/REPORT.md`。使用自己的冻结权重时给公共入口传 `--model`，给完整报告入口传 `--run`。
+
+`voyages.csv` 的 replans 记录改道时的日期、位置、库存、旧路线及新路线。决策记录的 value_mine 和 value_return 是混合后的分数。diagnostics 含 raw_q、forecast_weight 和 forecast。特征贡献表解释 raw_q 的差值。规划只用公开信息，假设当前路线、未来没有村庄采购和风暴偏航，跨区域用最近一次观测向前推算。实际执行仍按原游戏规则。
+
 ## 自主采购与每局出发
 
 独立扩展策略 `Voyager` 在公开模式下搜索出发物资和往返路线，实际出发后才能根据风险撤回。到矿后沿用冻结的 Supply 线性 Q 权重。默认使用本地 `runs/tuning-1220/s-fast17/best.json`。请在仓库根目录运行。完整报告使用新目录，避免覆盖旧记录。
