@@ -1,5 +1,23 @@
 # A 组｜近似 Q 学习与特征工程
 
+## 12 月 20 日新增实验
+
+原默认配置和目录不变。新特征组 `supply` 只适用于公开矩阵模式，在原有风险特征上增加粮水存活概率、到达下个绿洲的风险、负重约束下补水能力与黄金收益的交互。以公开转移矩阵估算天气频率，用二项分布近似每段的额外消耗次数。首个落点在当前区域时，返程使用当天已知天气，多采一次后使用一步转移概率。概率是线性模型的输入，禁止用真实后续天气校正。
+
+下列命令在仓库根目录执行，使用全新目录。训练组按 17、29、43 三个种子重复。每次先完成该组训练再导出可选扩展结果。
+
+```powershell
+python -m ai.reinforcement.train --run runs/supply-repeat-17 --features supply --lr 0.035 --epsilon 0.6 --epsilon-end 0.03 --seed 17
+python -m ai.reinforcement.expedition --run runs/supply-repeat-17 --out runs/extension-repeat-17 --reroute --gate
+python -m ai.reinforcement.ceiling runs/ceiling-repeat
+```
+
+若只复核已有主实验，运行 `python -m ai.reinforcement.audit runs/tuning-1220/s-fast17/report-validation-1000`。用 `Agent("runs/tuning-1220/s-fast17/best.json")` 可直接加载固定条件候选，加载其他种子时替换编号。
+
+扩展实验单独使用 `ai.reinforcement.expedition.Expedition`。参数 `--reroute` 允许在等长路线中根据补水机会选择路线，`--gate` 允许估计收益不为正时直接在营地结算 0 分。未出发的局均保留，见 `departures.csv`。对照时可单独启用一个参数。两者使用规则做行程筛选，到矿后才使用同一冻结 Q 模型。扩展入口仅用于开发和验证。双人主实验使用原固定采购和路线，禁止混入扩展结果。
+
+`ceiling` 单独枚举验证集的全部采金上限，事后取每局最高分，只用于判断固定规则下的可行性。不能把这份逐局表当作可部署策略或训练特征。
+
 **实验目标**　按 [双人实验约定](../../AI_COLLABORATION.md)，统一采购、路线和补水。到达金山时决定再采一次还是立即返营。训练中只读取合法观测。预设路线、购买和返程控制继续由 [公共模块](../common.py) 负责。
 
 ## 1. 笔记本启动
