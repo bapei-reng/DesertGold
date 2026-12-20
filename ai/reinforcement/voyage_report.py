@@ -14,6 +14,7 @@ from .audit import audit_games, require
 from .recording import conditions, digest, load, metadata, run_path, table
 from .traces import export_games
 from .voyager import Voyager
+from .ranger import Ranger
 
 
 def verify_trips(folder, plans, games, threshold, progress):
@@ -58,13 +59,16 @@ def verify_trips(folder, plans, games, threshold, progress):
                               retreat=bool(retreat), retreat_day=day if retreat else None,
                               retreat_pos=pos if retreat else None, retreat_food=food if retreat else None,
                               retreat_water=water if retreat else None, survival_estimate=chance if retreat else None,
-                              emergency_path=plan.get("escape"), end=game["end"], score=game["score"],
+                              emergency_path=plan.get("escape"),
+                              replans=json.dumps(plan.get("replans", [])),
+                              end=game["end"], score=game["score"],
                               gold_returned=game["gold_returned"]))
     with (folder/"voyages.csv").open("x", encoding="utf-8-sig", newline="") as stream:
         writer = csv.DictWriter(stream, fieldnames=list(trips[0]))
         writer.writeheader()
         writer.writerows(trips)
     return dict(departed=len(trips), packs=len({tuple(x[k] for k in UNITS) for x in trips}),
+                rerouted_games=sum(bool(p.get("replans")) for p in plans),
                 min_distance=min(x["max_distance"] for x in trips),
                 retreat=sum(x["retreat"] for x in trips),
                 retreat_safe=sum(x["retreat"] and x["end"]=="已结算" for x in trips),
@@ -74,7 +78,7 @@ def verify_trips(folder, plans, games, threshold, progress):
                 empty_points=sum(x["score"] for x in trips if x["end"]=="已结算" and not x["gold_returned"]))
 
 
-def evaluate(run, out, threshold=.1, progress=7, split="validation"):
+def evaluate(run, out, threshold=None, progress=7, split="validation", ranger=False):
     if split not in ("train","validation"):
         raise ValueError("Only development and validation are supported")
     seeds = SPLITS[split] if split == "validation" else SPLITS["train"][:100]
@@ -82,7 +86,10 @@ def evaluate(run, out, threshold=.1, progress=7, split="validation"):
     require(digest(run/"best.json") == meta["artifacts"]["frozen_model_sha256"]
             and digest(run/"config.json") == meta["artifacts"]["config_sha256"], "Model or configuration changed")
     plans = []
-    agent = Voyager(run/"best.json", threshold=threshold, progress=progress, records=plans)
+    if threshold is None:
+        threshold = .25 if ranger else .10
+    agent = (Ranger if ranger else Voyager)(run/"best.json", threshold=threshold,
+                                           progress=progress, records=plans)
     out.mkdir(parents=True, exist_ok=False)
     marker = out/"INCOMPLETE"
     marker.touch()
@@ -97,6 +104,13 @@ def evaluate(run, out, threshold=.1, progress=7, split="validation"):
                              config_path=run_path(run/"config.json"), log_path=run_path(run/"updates.jsonl"))
     cmd = (f'python -m ai.reinforcement.voyage_report --run "{run_path(run)}" '
            f'--split {split} --threshold {threshold} --progress {progress}')
+    if ranger:
+        cmd += ' --ranger'
+        meta["variant"] = "ranger"
+        meta["extension"].update(forecast_weight=agent.blend, reserve_cutoff=-8500,
+                                 contribution_scope="raw Q before blending")
+        meta["evaluation"].update(route_rule="adaptive reserve and weather-aware return paths",
+            decision_scope="mandatory trip, emergency exit, frozen Q and Markov return forecast")
     meta["commands"].update(evaluate=cmd+f' --out "{run_path(out)}"', replay=cmd+' --out "<NEW_OUTPUT>"')
     rows, _, comparison = export_games(out, agent, meta, seeds)
     table(out, "model_comparison.csv", [comparison])
@@ -115,7 +129,8 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--run", type=Path, required=True)
     parser.add_argument("--out", type=Path, required=True)
-    parser.add_argument("--threshold", type=float, default=.10)
+    parser.add_argument("--threshold", type=float)
+    parser.add_argument("--ranger", action="store_true", help="Use the reserve and weather-aware policy")
     parser.add_argument("--progress", type=int, default=7)
     parser.add_argument("--split", choices=["train","validation"], default="validation")
     evaluate(**vars(parser.parse_args()))

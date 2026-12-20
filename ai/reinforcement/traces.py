@@ -102,8 +102,14 @@ class Trace:
                 if self.meta.get("extension"):
                     s = dict(s, planned_route=self.agent.path)
                 rows = list(contribution_rows(self.agent.model, s, key))
+                raw = scores
+                if self.meta["variant"] == "ranger":
+                    raw = self.agent.raw_q
+                    diagnostics.update(raw_q=raw, forecast_weight=self.agent.blend,
+                        forecast={a:dict(score=v, survival=p)
+                                  for a,(v,p) in self.agent.lookahead.items()})
                 if not math.isclose(sum(r["contribution"] for r in rows),
-                                    scores[MINE] - scores[RETURN], abs_tol=1e-9):
+                                    raw[MINE] - raw[RETURN], abs_tol=1e-9):
                     raise ValueError("Feature contributions do not match action values")
                 if choice != max(scores, key=scores.get):
                     raise ValueError("Recorded choice differs from frozen policy")
