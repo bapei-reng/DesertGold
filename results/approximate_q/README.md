@@ -1,5 +1,7 @@
 # A｜近似 Q 学习
 
+**[已完成的验证结果、PPT 图表与配对命令](validation-1221/README.md)**。固定条件主实验用 controlled-17，Trail 全程扩展单列。
+
 [公共记录格式](../FIELDS.md) · [回到交接清单](../README.md)
 
 每个特征组、训练随机种子、冻结版本及评测划分各用一个目录。例 `approximate_q/a-risk-v1-r17-open-test/`。以下是 A 的交付要求。部署前以本次清单记录的代码版本为准，公共分支的占位策略不属于训练结果。

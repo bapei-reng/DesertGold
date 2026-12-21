@@ -1,0 +1,1 @@
+{"agent": "a", "split": "validation", "open": true, "episodes_per_sec": 555.1439779785675, "episodes": 1000, "mean_score": -3921.5, "mine_count": 900, "mine_rate": 0.9, "mean_score_given_mine": -3246.1111111111113, "gold_rate": 0.267, "empty_rate": 0.165, "death_rate": 0.568, "timeout_rate": 0.0, "mean_decision_ms": 0.005473765288744387}

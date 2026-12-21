@@ -1,0 +1,82 @@
+{
+  "schema_version": 1,
+  "run_id": "s-fast17-report-validation-1000-fixed",
+  "agent": "fixed",
+  "variant": "fixed-3",
+  "model_version": "fixed-3",
+  "source_commit": "6dea33e3f48ae5e80b7c2cdbf760b1e0340677d6",
+  "rules_commit": "20d589285d8b07f75d4d0194d38ef4047a3bf25b",
+  "split_version": 1,
+  "started_at": "2026-12-20T10:38:19.084+00:00",
+  "finished_at": "2026-12-20T10:38:22.001+00:00",
+  "dirty_tree": false,
+  "environment": {
+    "python_version": "3.12.4",
+    "dependencies": "Python standard library"
+  },
+  "training": {
+    "training_rng": null,
+    "seed_first": null,
+    "seed_last": null,
+    "loss_definition": null,
+    "reward_scale": null,
+    "target_updates": null,
+    "completed_updates": null,
+    "checkpoint_step": null,
+    "observed_at": null,
+    "duration_seconds": null,
+    "hyperparameters": {},
+    "features": []
+  },
+  "validation": {
+    "seed_first": null,
+    "seed_last": null,
+    "selection_rule": null,
+    "chosen_step_or_candidate": null,
+    "mean_score": null
+  },
+  "evaluation": {
+    "split": "validation",
+    "open": true,
+    "seed_first": 1000000,
+    "seed_last": 1000999,
+    "episodes": 1000,
+    "evaluation_rng": null,
+    "exploration_enabled": false,
+    "learning_enabled": false,
+    "pack": {
+      "food": 40,
+      "water": 20,
+      "compass": 1
+    },
+    "route_rule": "UCS days / most oases / lexicographic, reverse on return",
+    "refill_rule": "refill whenever legal",
+    "decision_scope": "mine or return",
+    "timing_scope": "select_action only, including common actions, excluding trace I/O",
+    "mining_count_limit": 3
+  },
+  "commands": {
+    "train_or_solve": null,
+    "resume": null,
+    "evaluate": "python -m ai.reinforcement.report --run \"runs/tuning-1220/s-fast17\" --split validation --limit 1000",
+    "replay": "python -m ai.reinforcement.report --run \"runs/tuning-1220/s-fast17\" --split validation --limit 1000 --out \"<NEW_OUTPUT>\""
+  },
+  "artifacts": {
+    "config_path": null,
+    "config_sha256": null,
+    "frozen_model_path": null,
+    "frozen_model_sha256": null,
+    "archive_location": null,
+    "log_path": null,
+    "outputs": [
+      "episode_details.csv",
+      "episodes.csv",
+      "summary.json"
+    ]
+  },
+  "trace_coverage": "All evaluation actions and decisions. No learned values.",
+  "missing_fields": [],
+  "notes": "Deterministic control, no fitted parameters",
+  "code_for_reproduction": "d6c003f9700fa3ac064b28855c06b8bdb1552455",
+  "public_copy": "Validation only. Full logs, weights, hardware details and action traces omitted. Regenerate with the commands here or request the frozen model from A."
+}
