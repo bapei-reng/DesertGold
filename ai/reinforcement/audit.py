@@ -91,14 +91,15 @@ def audit_games(folder, meta):
                                 f"Missing features {key}")
                         delta = sum(float(r["contribution"]) for r in items)
                         q = {a:d["value_"+a] for a in ("mine","return")}
-                        if meta["variant"] == "ranger":
+                        if meta["variant"] in ("ranger", "summit"):
                             diag = d["diagnostics"]
                             w = diag["forecast_weight"]
                             require(w == meta["extension"]["forecast_weight"], "Wrong forecast weight")
                             for a, v in q.items():
                                 pred = diag["forecast"][a]
-                                require(-1e-9 <= pred["survival"] <= 1+1e-9 and
-                                        math.isclose(v, (1-w)*diag["raw_q"][a]+w*pred["score"],
+                                if meta["variant"] == "ranger":
+                                    require(-1e-9 <= pred["survival"] <= 1+1e-9, "Invalid survival")
+                                require(math.isclose(v, (1-w)*diag["raw_q"][a]+w*pred["score"],
                                                      abs_tol=1e-9), f"Forecast mismatch {key}")
                             require(d["choice"] == ("mine" if q["mine"] > q["return"] else "return"),
                                     f"Blended action mismatch {key}")

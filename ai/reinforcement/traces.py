@@ -99,10 +99,16 @@ class Trace:
             if not forced:
                 scores = self.agent.last_scores
                 unit = "game_score/10000"
-                if self.meta.get("extension"):
+                if self.meta.get("extension") and self.meta["variant"] != "summit":
                     s = dict(s, planned_route=self.agent.path)
                 rows = list(contribution_rows(self.agent.model, s, key))
                 raw = scores
+                if self.meta["variant"] == "summit":
+                    raw = self.agent.raw_q
+                    unit = "blended utility / 10000"
+                    diagnostics.update(raw_q=raw, forecast_weight=self.agent.blend,
+                        forecast={a: dict(score=v) for a, v in self.agent.forecast.items()},
+                        reserve=self.agent.reserve, detours=self.agent.k)
                 if self.meta["variant"] == "ranger":
                     raw = self.agent.raw_q
                     diagnostics.update(raw_q=raw, forecast_weight=self.agent.blend,

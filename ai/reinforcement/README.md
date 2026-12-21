@@ -1,5 +1,19 @@
 # A 组｜近似 Q 学习与特征工程
 
+## Summit 全程决策扩展
+
+公开天气模式下，Summit 将冻结的 supply Approximate Q-Learning 模型与有限时域动态规划结合。它沿用原始游戏结算规则。采购、行程、补给、撤退和采金均参与决策，适合与 Ranger 比较。双方固定背包、固定路线的主实验仍使用原有 a 入口。
+
+首次调用需要可执行的 g++ 和 C++17，自动编译 horizon.cpp 到本机 runs/native。权重默认读取 runs/tuning-1220/s-fast17/best.json，可用 --model 指定其他 supply 模型。以下命令均在项目根目录运行，完整报告需提供包含训练记录的模型目录及新的输出目录。
+
+```powershell
+python -m ai.evaluate --agent summit --split validation
+python -m ai.reinforcement.summit_report --run runs/tuning-1220/s-fast17 --out runs/summit-repeat-17
+```
+
+策略固定购买指南针，可选帐篷。规划会比较食物、水、一次村庄补给预算和绿洲绕行，至少距营地 7 格才允许主动撤退。跨区天气采用稳态近似。内部到矿和带金奖励、额外死亡惩罚仅用于选动作。矿点以 95% 规划估值和 5% 冻结 Q 值选动作，使用标准 UCS 参考路线提取 Q 特征。报告保留逐步回放、原始 Q 贡献和混合估值。voyages.csv 记录实际采购和路线，audit.json 记录回放核验结果。
+
+
 ## Ranger 公开模式扩展
 
 在 Voyager 上加入采购时的退路评估、金山两种行动的天气转移估值和返程动态改道。保持每局出发、主动撤回前距营地至少 7 格。该版本用已有的 Supply 权重，在推理时融合 15% 冻结 Q 值和 85% 返程估值。使用独立目录与固定规则对照组分开报告。仅需 Python 标准库。
