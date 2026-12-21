@@ -56,6 +56,9 @@ def summarize(rows):
 
 
 def make_agent(name, model=None):
+    if name == "trail":
+        from .reinforcement.trail import Trail, DEFAULT
+        return Trail(model or DEFAULT)
     if name == "summit":
         from .reinforcement.summit import Summit, DEFAULT
         return Summit(model or DEFAULT)
@@ -82,8 +85,8 @@ def make_agent(name, model=None):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--agent", choices=["fixed", "return", "cash", "a", "voyager", "ranger", "summit", "b"], default="fixed")
-    parser.add_argument("--model", type=Path, help="Frozen weights for a, voyager, ranger or summit")
+    parser.add_argument("--agent", choices=["fixed", "return", "cash", "a", "voyager", "ranger", "summit", "trail", "b"], default="fixed")
+    parser.add_argument("--model", type=Path, help="Frozen weights for a, voyager, ranger, summit or trail")
     parser.add_argument("--split", choices=SPLITS, default="validation")
     parser.add_argument("--limit", type=int, help="first N seeds, default entire split")
     parser.add_argument("--hidden", action="store_true")
@@ -94,9 +97,9 @@ def main():
         if not 1 <= args.limit <= len(seeds):
             parser.error("limit must be within the split")
         seeds = seeds[:args.limit]
-    if args.model and args.agent not in ("a", "voyager", "ranger", "summit"):
-        parser.error("--model applies to --agent a, voyager, ranger or summit")
-    if args.agent in ("voyager", "ranger", "summit") and args.hidden:
+    if args.model and args.agent not in ("a", "voyager", "ranger", "summit", "trail"):
+        parser.error("--model applies to --agent a, voyager, ranger, summit or trail")
+    if args.agent in ("voyager", "ranger", "summit", "trail") and args.hidden:
         parser.error("This policy requires a public weather matrix")
     agent = make_agent(args.agent, args.model)
     if getattr(agent, "placeholder", False):

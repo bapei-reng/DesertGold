@@ -1,5 +1,24 @@
 # A 组｜近似 Q 学习与特征工程
 
+## Trail 全程近似 Q 学习
+
+独立入口保留了固定条件的 a 主实验和混合策略 summit。首次编译特征提取器需要 g++ 和 C++17。以下命令从项目根目录运行。新训练和报告使用新目录，中断后加 --resume 使用原配置恢复。
+
+```powershell
+python -m ai.evaluate --agent trail --split validation
+python -m ai.reinforcement.trail_train --run runs/trail-repeat43 --updates 120000 --games 500 --every 40000 --visit .35 --penalty 1.25 --epsilon .035 --seed 43 --lr .085
+python -m ai.reinforcement.trail_train --run runs/trail-repeat43 --resume
+python -m ai.reinforcement.trail_report --run runs/trail-repeat43 --out runs/trail-repeat43-validation
+python -m ai.evaluate --agent trail --model runs/trail-repeat43/best.json --split validation
+```
+
+默认模型位于本机 runs/trail-1221/main/best.json，对应 flex43/best.json。训练从零初始化，各阶段共享八维线性函数 Q(s,a) = w·x(s,a)。每次从候选组合中选择行动，执行下一步后重新选择。用 ε-greedy 探索，按实际环境返回计算 TD 误差，γ 为 1，学习率按特征平方范数归一化。训练和推理均不调用 Summit。
+
+- 营地决策选择食物、水量、是否带帐篷和预留资金。指南针固定，起始采购与出发作为组合动作。每次经过村庄可选择采购并移动，也可直接通过。绿洲有空位就免费取水。
+- 枚举几何最短路线与到第 7 格的通道。Q 值决定下一步方向，距营地至少 7 格才可主动折返。在矿点可选择再采一次或返程。返程时持续选择方向，回营自动结算。
+- 特征描述公开天气下物资覆盖度、额外开采余量、可携资产、现金和风险，包含对村庄换购、负重和金价的近似估计。候选集和这些估算都属于人工先验。最终动作得分完全由训练权重与特征的内积给出。
+- 每步刷新 updates.jsonl，首步保留 first.json，latest.json 原子写入恢复状态。训练配置记录核心源码的哈希，恢复需使用原版源文件。开发集从 50000 起，选模时死亡率超过 4% 的部分每个百分点扣 180 分。训练用 100000–999999。报告包含原始得分、完整轨迹、每阶段动作的特征与 Q 值、矿点贡献和独立回放核验。
+
 ## Summit 全程决策扩展
 
 公开天气模式下，Summit 将冻结的 supply Approximate Q-Learning 模型与有限时域动态规划结合。它沿用原始游戏结算规则。采购、行程、补给、撤退和采金均参与决策，适合与 Ranger 比较。双方固定背包、固定路线的主实验仍使用原有 a 入口。

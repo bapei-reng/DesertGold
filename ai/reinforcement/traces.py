@@ -45,6 +45,10 @@ class Trace:
             self.paths[name] = stack.enter_context(gzip.open(
                 folder / (name + ".jsonl.gz"), "wt", encoding="utf-8", compresslevel=3))
         self.contributions = None
+        self.stages = None
+        if meta["variant"] == "trail":
+            self.stages = stack.enter_context(gzip.open(
+                folder / "stages.jsonl.gz", "wt", encoding="utf-8", compresslevel=3))
         if meta["agent"] == "a":
             name = "q_contributions.csv"
             f = stack.enter_context((folder / name).open("x", encoding="utf-8-sig", newline=""))
@@ -60,6 +64,8 @@ class Trace:
     def __call__(self, step, before, action, after, reward, done, info, decision_ns):
         self.step = step
         key = dict(self.key, step_index=step)
+        if self.stages is not None and self.agent.decision:
+            line(self.stages, dict(key, day=before["day"], pos=before["pos"], **self.agent.decision))
         a = action["action"]
         landing = after["history"][-1]["weather"] if a in ("move", "stay", "mine") else None
         line(self.paths["trajectories"], dict(key, before=compact(before), after=compact(after),
@@ -92,7 +98,23 @@ class Trace:
         scores = {}
         unit = None
         diagnostics = {}
-        if self.contributions is not None:
+        if self.stages is not None:
+            policy = self.agent.decision
+            unit = "training reward (shaped, raw score / 10000)"
+            scores[choice] = policy["q"]
+            diagnostics = dict(model_step=self.meta["validation"]["chosen_step_or_candidate"],
+                               feature_group="trail", epsilon=0, exploratory=False)
+            if not forced:
+                other = RETURN if choice == MINE else MINE
+                scores[other] = policy["alternative"]
+                if scores[other] is None or scores[choice] < scores[other]:
+                    raise ValueError("Missing or better alternative at mine")
+                x = {choice: policy["x"], other: policy["alternative_x"]}
+                for (name, w), xm, xr in zip(self.agent.state_dict().items(), x[MINE], x[RETURN], strict=True):
+                    self.contributions.writerow(dict(key, feature=name, x_mine=xm, w_mine=w,
+                        x_return=xr, w_return=w, contribution=w * (xm - xr)))
+                diagnostics["contributions_file"] = "q_contributions.csv"
+        elif self.contributions is not None:
             diagnostics = dict(feature_group=self.agent.model.group,
                                model_step=self.meta["validation"]["chosen_step_or_candidate"],
                                epsilon=0, exploratory=False, tie_break=None, contributions_file=None)
