@@ -110,6 +110,16 @@ class Rules(unittest.TestCase):
 
 
 class Interfaces(unittest.TestCase):
+    def test_shared_purchase_plan(self):
+        env, agent = DesertGoldEnv(), FixedAgent()
+        agent.reset()
+        state = env.reset(DEMO, open=True)
+        while state['day'] == 0:
+            state, *_ = env.step(agent.select_action(state))
+        self.assertEqual((state['tent'], state['compass'], state['food'], state['water']),
+                         (1, 1, 25, 10))
+        self.assertEqual((state['money'], state['load']), (0, 1000))
+
     def test_route(self):
         s = DesertGoldEnv().reset(DEMO)
         path = route(s["map"])
@@ -136,8 +146,8 @@ class Interfaces(unittest.TestCase):
             task.step("return")
         report = summarize([play(FixedAgent(), 1), play(FixedAgent(), DEMO)])
         self.assertEqual(report["mine_count"], 1)
-        self.assertEqual(report["mean_score"], 250)
-        self.assertEqual(report["gold_rate"], 0.5)
+        self.assertEqual(report["mean_score"], -10000)
+        self.assertEqual(report["gold_rate"], 0)
 
     def test_split_boundaries_and_pairing(self):
         self.assertEqual([len(SPLITS[k]) for k in ("train", "validation", "test", "demo")],

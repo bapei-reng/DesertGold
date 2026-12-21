@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="820" viewBox="0 0 1200 820" role="img" aria-labelledby="title desc">
+<title id="title">规划策略：初始资金、平均得分与采金天数</title>
+<desc id="desc">1000 至 2000 元，每隔 25 元，规划策略的 100 局平均最终得分和平均采金天数。未到金山的对局以零天计入。</desc>
+<rect width="1200" height="820" fill="#fff"/>
+<g font-family="Arial, Hiragino Sans GB, sans-serif" fill="#25352f">
+<text x="110" y="53" font-size="27" font-weight="700">规划策略的得分与采金天数</text>
+<text x="110" y="84" font-size="16" fill="#56675f">每组 100 局 · 每隔 25 元 · 采金天数按全部对局平均，未到矿记为 0</text>
+<text x="110" y="108" font-size="15" fill="#56675f">无负重及食物、水数量上限 · 帐篷、指南针必买 · 不使用绿洲或村庄补给</text>
+<text x="110" y="137" font-size="17" font-weight="700" fill="#176b69">平均最终得分</text>
+<text x="110" y="454" font-size="17" font-weight="700" fill="#b36a19">平均采金天数</text>
+<line x1="110" y1="390.0" x2="1120" y2="390.0" stroke="#e2e9e4"/>
+<text x="98" y="395.0" text-anchor="end" font-size="14" fill="#56675f">-10,000</text>
+<line x1="110" y1="330.0" x2="1120" y2="330.0" stroke="#e2e9e4"/>
+<text x="98" y="335.0" text-anchor="end" font-size="14" fill="#56675f">-5,000</text>
+<line x1="110" y1="270.0" x2="1120" y2="270.0" stroke="#a8b6ae"/>
+<text x="98" y="275.0" text-anchor="end" font-size="14" fill="#56675f">0</text>
+<line x1="110" y1="210.0" x2="1120" y2="210.0" stroke="#e2e9e4"/>
+<text x="98" y="215.0" text-anchor="end" font-size="14" fill="#56675f">5,000</text>
+<line x1="110" y1="150.0" x2="1120" y2="150.0" stroke="#e2e9e4"/>
+<text x="98" y="155.0" text-anchor="end" font-size="14" fill="#56675f">10,000</text>
+<line x1="110" y1="708.0" x2="1120" y2="708.0" stroke="#e2e9e4"/>
+<text x="98" y="713.0" text-anchor="end" font-size="14" fill="#56675f">0</text>
+<line x1="110" y1="648.0" x2="1120" y2="648.0" stroke="#e2e9e4"/>
+<text x="98" y="653.0" text-anchor="end" font-size="14" fill="#56675f">1</text>
+<line x1="110" y1="588.0" x2="1120" y2="588.0" stroke="#e2e9e4"/>
+<text x="98" y="593.0" text-anchor="end" font-size="14" fill="#56675f">2</text>
+<line x1="110" y1="528.0" x2="1120" y2="528.0" stroke="#e2e9e4"/>
+<text x="98" y="533.0" text-anchor="end" font-size="14" fill="#56675f">3</text>
+<line x1="110" y1="468.0" x2="1120" y2="468.0" stroke="#e2e9e4"/>
+<text x="98" y="473.0" text-anchor="end" font-size="14" fill="#56675f">4</text>
+<text x="110.0" y="733" text-anchor="middle" font-size="15" fill="#56675f">1000</text>
+<text x="312.0" y="733" text-anchor="middle" font-size="15" fill="#56675f">1200</text>
+<text x="514.0" y="733" text-anchor="middle" font-size="15" fill="#56675f">1400</text>
+<text x="716.0" y="733" text-anchor="middle" font-size="15" fill="#56675f">1600</text>
+<text x="918.0" y="733" text-anchor="middle" font-size="15" fill="#56675f">1800</text>
+<text x="1120.0" y="733" text-anchor="middle" font-size="15" fill="#56675f">2000</text>
+<polyline points="110.0,390.0 135.2,390.0 160.5,390.0 185.8,390.0 211.0,390.0 236.2,390.0 261.5,390.0 286.8,390.0 312.0,390.0 337.2,390.0 362.5,390.0 387.8,390.0 413.0,390.0 438.2,390.0 463.5,390.0 488.8,390.0 514.0,390.0 539.2,382.8 564.5,374.4 589.8,374.4 615.0,361.8 640.2,351.4 665.5,340.4 690.8,340.3 716.0,320.9 741.2,301.0 766.5,300.9 791.8,288.7 817.0,266.3 842.2,260.3 867.5,260.1 892.8,239.5 918.0,225.0 943.2,224.8 968.5,212.1 993.8,188.1 1019.0,179.2 1044.2,178.9 1069.5,174.3 1094.8,162.1 1120.0,161.8" fill="none" stroke="#176b69" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="110.0,708.0 135.2,708.0 160.5,708.0 185.8,708.0 211.0,708.0 236.2,708.0 261.5,708.0 286.8,708.0 312.0,708.0 337.2,708.0 362.5,708.0 387.8,708.0 413.0,708.0 438.2,708.0 463.5,708.0 488.8,708.0 514.0,708.0 539.2,708.0 564.5,708.0 589.8,708.0 615.0,706.8 640.2,703.2 665.5,697.2 690.8,697.2 716.0,690.6 741.2,680.4 766.5,680.4 791.8,668.4 817.0,655.8 842.2,644.4 867.5,644.4 892.8,627.0 918.0,609.6 943.2,609.6 968.5,594.0 993.8,573.0 1019.0,553.8 1044.2,553.8 1069.5,537.6 1094.8,519.0 1120.0,519.0" fill="none" stroke="#b36a19" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="615" y="766" text-anchor="middle" font-size="17">初始资金（元）</text>
+<text x="110" y="799" font-size="14" fill="#56675f">采金一次耗时一天，未成功结算或随后死亡的采金也计入天数。</text>
+</g></svg>
