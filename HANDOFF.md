@@ -7,7 +7,7 @@
 - 主仓库：`/Users/emmmmmaha/Desktop/ShanghaiTech/人工智能1/DesertGold`（`main`，提交 `acdcdf4`）。工作区里有旧的、未提交的 `ai/planning/` 改动，**不是**当前版本，别把两者混在一起。
 - 实际工作目录（worktree）：`/Users/emmmmmaha/Desktop/ShanghaiTech/人工智能1/DesertGold-approx-q`
   - 分支：`codex/approx-q`
-  - 最终测试冻结提交：`ca0c4cf Add balanced planning, free-supply extension, and formal final-test runner`（父提交 `c61cc8f` 是规则/实现基线）。当前工作区在 `ca0c4cf` 之上还有导出清洗、正式结果和文档更新。
+  - 最终测试冻结提交：`ca0c4cf Add balanced planning, free-supply extension, and formal final-test runner`（父提交 `c61cc8f` 是规则/实现基线）。冻结提交之后的 `ed38ac9` 包含结果导出清洗、正式结果和文档更新。
   - 相关改动：修改 `ai/planning/agent.py`、`ai/planning/weather.py`；新增 `HANDOFF.md`、`ai/planning/{README.md,dominance.py,joint.py,joint_agent.py,navigation.py,rules.py,value.py}`、`ai/planning/experiments/`（含固定主实验与自由扩展结果）、`ai/tests/test_{balanced_planner,dominance,final_records,joint_planning,planning_value,weather}.py`。
 - GPT 会话记录（Codex 台账）：`~/.codex/sessions/2026/12/22/rollout-2026-12-22T12-37-39-019b4451-6f1e-7e40-89b9-8e5d26d3e0da.jsonl`；额度在 14:11 左右耗尽（401）。以后翻它的决定可以读这个文件。
 - 详细实验记录与可复现命令：
