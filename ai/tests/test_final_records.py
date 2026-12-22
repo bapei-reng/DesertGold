@@ -79,7 +79,7 @@ class FinalRecordTests(unittest.TestCase):
                                'route_rule': None, 'refill_rule': None,
                                'decision_scope': None, 'timing_scope': None},
                 'description': 'fixture description',
-                'command': 'python -m fixture',
+                'command': '/Users/example/bin/python -m fixture',
                 'trace_coverage': 'all',
                 'missing_fields': 'none',
                 'notes': 'fixture notes',
@@ -103,6 +103,8 @@ class FinalRecordTests(unittest.TestCase):
             self.assertEqual(manifest['run_id'], 'fixture-run')
             self.assertEqual(manifest['source_commit'], 'a' * 40)
             self.assertEqual(manifest['evaluation']['seed_first'], 2000000)
+            self.assertEqual(manifest['commands']['evaluate'],
+                             'python3 -m fixture')
             self.assertIn('episodes.csv', manifest['artifacts']['outputs'])
             self.assertIn('manifest.json', [p.name for p in out.iterdir()])
             self.assertTrue((out / 'README.md').exists())

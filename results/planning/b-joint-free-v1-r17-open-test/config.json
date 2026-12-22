@@ -1,0 +1,44 @@
+{
+  "run_id": "b-joint-free-v1-r17-open-test",
+  "agent": "b-joint-free-v1",
+  "variant": "joint-free-samples-64",
+  "description": "separate free-purchase/route extension under balanced rules",
+  "rules": {
+    "name": "balanced",
+    "starting_cash": 1100,
+    "prices": {
+      "food": 10,
+      "water": 25,
+      "tent": 150,
+      "compass": 60
+    },
+    "weights": {
+      "food": 10,
+      "water": 25,
+      "tent": 140,
+      "compass": 40
+    },
+    "gold_price": "100 - 10 * max(0, day - 29)",
+    "death_score": -10000,
+    "timeout_score": 0
+  },
+  "agent_config": {
+    "class": "ai.planning.joint_agent.JointAgent",
+    "samples": 64,
+    "pre_samples": 8,
+    "top": 32,
+    "max_mines": 6,
+    "model_seed": 17,
+    "zf": 2.0,
+    "zw": 2.0,
+    "tents": [
+      0,
+      1
+    ]
+  },
+  "split": "test",
+  "open": true,
+  "seed_first": 2000000,
+  "seed_last": 2000499,
+  "episodes": 500
+}

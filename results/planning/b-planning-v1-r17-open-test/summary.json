@@ -1,0 +1,16 @@
+{
+  "agent": "b-planning-v1",
+  "split": "test",
+  "open": true,
+  "episodes_per_sec": 116.30127744018283,
+  "episodes": 500,
+  "mean_score": -2472.88,
+  "mine_count": 452,
+  "mine_rate": 0.904,
+  "mean_score_given_mine": -1673.5398230088495,
+  "gold_rate": 0.338,
+  "empty_rate": 0.17,
+  "death_rate": 0.492,
+  "timeout_rate": 0.0,
+  "mean_decision_ms": 0.3027825417430184
+}

@@ -27,3 +27,16 @@
 使用 [决策模板](../templates/decision_record.json)。`diagnostics` 记录本次真实使用的天气概率、预测跨度、两方案的预期粮水消耗、预计结算日、估值方式及单位。若估计了失败概率或搜索预算，也一并保存。未计算的量留空。注明“再采一次”之后是假定立刻返程，还是允许再次选择。
 
 **PPT 交付**　① 分跨度预测误差和样本数；② 一局天气更新前后如何影响返程判断；③ 使用与不使用天气证据的同种子比较。保持路线、采购和其余参数一致，才能讨论天气信息的贡献。
+
+## 4. 最终测试记录
+
+冻结提交：`ca0c4cf63436f400d98faa478a7d057fea4ae0fd`（规则提交 `c61cc8f`），balanced 规则，公开矩阵模式 `open=True`，test 种子 2000000–2000499，共 500 局。每个运行目录包含 `manifest.json`、逐局 `episodes.csv`、`episode_details.csv`、决策 `decisions.jsonl.gz`、完整轨迹 `trajectories.jsonl.gz` 与补充统计。`mean_decision_ms` 是总决策纳秒除以总步数；各目录 README 另列每局累计耗时。
+
+| 运行目录 | 条件 | mean_score | death_rate | timeout_rate | reached/mine_rate | gold_rate | empty_rate | mean_decision_ms |
+|---|---|---:|---:|---:|---:|---:|---:|---:|
+| [b-planning-v1-r17-open-test](b-planning-v1-r17-open-test/README.md) | 固定条件，fixed samples 256 | -2472.88 | 0.492 | 0.000 | 0.904 | 0.338 | 0.170 | 0.303 |
+| [b-planning-adaptive-v1-r17-open-test](b-planning-adaptive-v1-r17-open-test/README.md) | 固定条件，adaptive samples 256 | -2472.88 | 0.492 | 0.000 | 0.904 | 0.338 | 0.170 | 0.306 |
+| [b-planning-s1024-v1-r17-open-test](b-planning-s1024-v1-r17-open-test/README.md) | 固定条件，fixed samples 1024 | -2443.60 | 0.490 | 0.000 | 0.904 | 0.342 | 0.168 | 1.182 |
+| [b-joint-free-v1-r17-open-test](b-joint-free-v1-r17-open-test/README.md) | 自由采购/路径扩展，samples 64 | 5657.71 | 0.178 | 0.000 | 0.868 | 0.754 | 0.068 | 1.784 |
+
+前三行保持固定条件（固定 PACK、固定路线、不村庄购物）；最后一行是单独的自由采购/路径扩展，条件不同，不能把分数差直接当作同条件增益。本次没有生成独立的 `weather.csv`：预测概率只保存在矿上决策记录的 `diagnostics.weather_probs` 中，尚未按 `weather.csv` 格式导出分跨度预测评估。

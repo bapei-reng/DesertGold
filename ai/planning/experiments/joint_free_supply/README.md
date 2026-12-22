@@ -76,9 +76,17 @@ PYTHONPYCACHEPREFIX=/private/tmp/dg-cache python3 -m unittest discover -s ai/tes
 
 自由扩展在验证集上的补充指标：`death_before_mine = 89`，`fallback_rate = 0.011`，`tent_rate = 0.945`，`via_village = 0.609`，`via_oasis = 0.899`，平均路径长度 13.039，平均计划采矿天数 2.507，平均计划食物 35.901、平均计划水 5.550。开发集 100 局内部 sanity check 为 mean 4610.90、death 0.20、timeout 0.0、reached 0.83、gold 0.70、fallback 0.01，参数选择在开发集上完成，验证集未被用于调参。
 
+### 最终测试集 500 局（seed 2000000–2000499，模型种子 17）
+
+| 方案 | mean_score | death_rate | timeout_rate | reached_rate | gold_rate | empty_rate | mean_decision_ms/行动 |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| 自由采购扩展（samples 64） | 5657.71 | 0.178 | 0.0 | 0.868 | 0.754 | 0.068 | 1.784 |
+
+冻结提交 `ca0c4cf`；正式记录见 `results/planning/b-joint-free-v1-r17-open-test/`。这是与固定条件主实验不同条件的扩展，不能把分数差当作同条件增益。
+
 ## 观察与限制
 
 - 自由扩展在开发集与验证集上都明显减少了死亡和空手回营，代价是更长的单局规划/决策时间和更高的采矿天数；其收益主要来自帐篷、村庄补给和绿洲路线，而不是固定 PACK 下的局部采矿决策。
 - 自由扩展仍有约 20% 开发集死亡、13.9% 验证集死亡；验证集中 89/1000 局在到达矿点前死亡。剩余失败可能来自有限路径候选、固定的 25% 余量近似、计划选后不重规划，以及极端天气序列；本实验未对这些失败做逐类归因。
 - 当前路径候选只允许最多两个村庄/绿洲补给点，且返回默认沿来路（带指南针）；没有实现途中根据新天气重规划、无指南针天气漂移下的专门联合规划，也没有枚举更复杂的多段采矿路径。
-- 计算结果保存在 `results/` 下各目录的 `summary.json` / `episodes.csv` / `plans.csv`。最终测试集（2000000–2000499）尚未运行。
+- 开发/验证集计算结果保存在本实验目录的 `results/` 下各目录的 `summary.json` / `episodes.csv` / `plans.csv`。最终测试 500 局已运行，正式记录见 `results/planning/b-joint-free-v1-r17-open-test/`。

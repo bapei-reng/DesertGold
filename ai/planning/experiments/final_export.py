@@ -7,6 +7,7 @@ The run directory name must equal the recorded ``run_id``.
 import argparse
 import hashlib
 import json
+import shlex
 import shutil
 from pathlib import Path
 
@@ -21,6 +22,16 @@ def _sha256(path):
         for block in iter(lambda: file.read(1024 * 1024), b''):
             digest.update(block)
     return digest.hexdigest()
+
+
+def _public_command(command):
+    """Remove the local interpreter path before publishing a run manifest."""
+    if not command:
+        return command
+    parts = shlex.split(command)
+    if parts and ('/' in parts[0] or '\\' in parts[0]):
+        parts[0] = 'python3'
+    return shlex.join(parts)
 
 
 def build_manifest(out_dir, metadata):
@@ -82,8 +93,8 @@ def build_manifest(out_dir, metadata):
         'commands': {
             'train_or_solve': 'not applicable: deterministic planning solver',
             'resume': None,
-            'evaluate': metadata['command'],
-            'replay': metadata['command'],
+            'evaluate': _public_command(metadata['command']),
+            'replay': _public_command(metadata['command']),
         },
         'artifacts': {
             'config_path': 'config.json',

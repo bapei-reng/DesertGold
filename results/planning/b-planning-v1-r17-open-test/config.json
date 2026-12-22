@@ -1,0 +1,37 @@
+{
+  "run_id": "b-planning-v1-r17-open-test",
+  "agent": "b-planning-v1",
+  "variant": "fixed-samples-256",
+  "description": "fixed-condition planning policy, Monte Carlo fixed-return comparison",
+  "rules": {
+    "name": "balanced",
+    "starting_cash": 1100,
+    "prices": {
+      "food": 10,
+      "water": 25,
+      "tent": 150,
+      "compass": 60
+    },
+    "weights": {
+      "food": 10,
+      "water": 25,
+      "tent": 140,
+      "compass": 40
+    },
+    "gold_price": "100 - 10 * max(0, day - 29)",
+    "death_score": -10000,
+    "timeout_score": 0
+  },
+  "agent_config": {
+    "class": "ai.planning.agent.Agent",
+    "method": "fixed",
+    "samples": 256,
+    "max_mines": 3,
+    "model_seed": 17
+  },
+  "split": "test",
+  "open": true,
+  "seed_first": 2000000,
+  "seed_last": 2000499,
+  "episodes": 500
+}

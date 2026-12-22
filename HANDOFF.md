@@ -7,13 +7,13 @@
 - 主仓库：`/Users/emmmmmaha/Desktop/ShanghaiTech/人工智能1/DesertGold`（`main`，提交 `acdcdf4`）。工作区里有旧的、未提交的 `ai/planning/` 改动，**不是**当前版本，别把两者混在一起。
 - 实际工作目录（worktree）：`/Users/emmmmmaha/Desktop/ShanghaiTech/人工智能1/DesertGold-approx-q`
   - 分支：`codex/approx-q`
-  - HEAD：`c61cc8f Add opt-in balanced rules with 1100 starting cash and independent equipment weights`
-  - 冻结提交包含以下改动：修改 `ai/planning/agent.py`、`ai/planning/weather.py`；新增 `HANDOFF.md`、`ai/planning/{README.md,dominance.py,joint.py,joint_agent.py,navigation.py,rules.py,value.py}`、`ai/planning/experiments/`（含固定主实验与自由扩展结果）、`ai/tests/test_{balanced_planner,dominance,final_records,joint_planning,planning_value,weather}.py`。
+  - 最终测试冻结提交：`ca0c4cf Add balanced planning, free-supply extension, and formal final-test runner`（父提交 `c61cc8f` 是规则/实现基线）。当前工作区在 `ca0c4cf` 之上还有导出清洗、正式结果和文档更新。
+  - 相关改动：修改 `ai/planning/agent.py`、`ai/planning/weather.py`；新增 `HANDOFF.md`、`ai/planning/{README.md,dominance.py,joint.py,joint_agent.py,navigation.py,rules.py,value.py}`、`ai/planning/experiments/`（含固定主实验与自由扩展结果）、`ai/tests/test_{balanced_planner,dominance,final_records,joint_planning,planning_value,weather}.py`。
 - GPT 会话记录（Codex 台账）：`~/.codex/sessions/2026/12/22/rollout-2026-12-22T12-37-39-019b4451-6f1e-7e40-89b9-8e5d26d3e0da.jsonl`；额度在 14:11 左右耗尽（401）。以后翻它的决定可以读这个文件。
 - 详细实验记录与可复现命令：
   - 固定条件主实验：`ai/planning/experiments/balanced_mining/results/`
   - 自由采购扩展：`ai/planning/experiments/joint_free_supply/README.md` 与 `.../results/`
-  - 公开结果模板与字段约定仍在 `results/planning/README.md`、`results/FIELDS.md`；官方 `results/planning/` 下的 manifest / episodes / decisions / trajectories 尚未从这些实验导出，不能把实验目录当成已提交的正式结果。
+  - 公开结果模板与字段约定仍在 `results/planning/README.md`、`results/FIELDS.md`；正式最终测试结果已导出到 `results/planning/b-*-r17-open-test/`（manifest / episodes / episode_details / decisions / trajectories），见 `results/planning/README.md` 第 4 节。
 
 ## 2. 项目与分工（来自 `AI_COLLABORATION.md`）
 
@@ -35,7 +35,7 @@
 - `ai/planning/experiments/balanced_mining/evaluate.py`：旧固定条件实验入口，兼容 `--method fixed/adaptive`、`--samples`、`--seed-start`、`--seeds`。
 - `ai/planning/experiments/joint_free_supply/evaluate.py`：新自由扩展实验入口；输出 `episodes.csv`、`plans.csv`、`summary.json`，逐局校验模拟终局与实际环境一致；命令参数见该目录 README。
 - `ai/planning/experiments/final_test.py`：冻结版本的最终测试记录器，支持 `fixed` / `adaptive` / `s1024` / `joint` 四个变体，输出符合 `results/FIELDS.md` 的逐局表、扩展字段、决策记录和完整轨迹；`plans.csv` 仅自由扩展有。
-- `ai/planning/experiments/final_export.py`：把 `final_test.py` 的原始目录导出为 `results/planning/<run_id>/`，补 `manifest.json` 与运行 `README.md`。
+- `ai/planning/experiments/final_export.py`：把 `final_test.py` 的原始目录导出为 `results/planning/<run_id>/`，补 `manifest.json` 与运行 `README.md`；导出时会把 manifest 命令中的本地解释器绝对路径统一为 `python3`，避免公开结果包含个人路径。
 - 测试：`PYTHONPYCACHEPREFIX=/private/tmp/dg-cache python3 -m unittest discover -s ai/tests` → **70 tests, OK**。测试文件包括 `test_balanced_planner.py`、`test_dominance.py`、`test_final_records.py`、`test_joint_planning.py`、`test_planning_value.py`、`test_weather.py`。
 
 ## 4. 当前结果
@@ -60,6 +60,17 @@
 
 旧 HANDOFF 里的“500 验证种子、mean≈-1338.9、death≈0.485”是过时/不一致数字；以上以实际 `summary.json` 为准（seed_start=0，属于开发集）。
 
+最终测试 500 局（test seed 2000000–2000499，模型种子 17，冻结提交 `ca0c4cf`；正式记录在 `results/planning/` 四个目录，汇总见 `results/planning/README.md` 第 4 节）：
+
+| 方案 | mean_score | death | timeout | reached | gold | empty | mean_decision_ms/行动 |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| fixed baseline（samples 256） | -2472.88 | 0.492 | 0.000 | 0.904 | 0.338 | 0.170 | 0.303 |
+| adaptive（samples 256） | -2472.88 | 0.492 | 0.000 | 0.904 | 0.338 | 0.170 | 0.306 |
+| sample1024（samples 1024） | -2443.60 | 0.490 | 0.000 | 0.904 | 0.342 | 0.168 | 1.182 |
+| 自由采购扩展（samples 64，条件不同） | 5657.71 | 0.178 | 0.000 | 0.868 | 0.754 | 0.068 | 1.784 |
+
+正式结果中 joint 一行的目录是 `results/planning/b-joint-free-v1-r17-open-test/`；前三行保持固定条件。每局累计决策耗时在各自运行目录 README 中另列。
+
 ### 自由采购与路径扩展（条件不同，单独报告，不能与上表当作同条件增益）
 
 开发集 500 局（seed 0–499；samples 64，tents=[0,1]）：
@@ -82,11 +93,11 @@
 
 ## 6. 下一步
 
-1. 若需要正式提交：从实验目录导出符合 `results/planning/README.md` / `results/FIELDS.md` 的 `manifest.json`、逐局 `episodes.csv`、`episode_details.csv`，并补决策/轨迹记录（当前自定义 `episodes.csv` 的列顺序和 `results/templates/episodes.csv` 不完全一致；官方评测器入口见 `results/README.md`）。
-2. 需要最终成绩时，在测试集 2000000–2000499（约定 N=500）一次性运行冻结版本；不要把最终测试用于调参。验证集已用于确认结果，未用于选参。
+1. 正式结果已完成：`results/planning/` 下四个目录已包含 `manifest.json`、`episodes.csv`、`episode_details.csv`、`decisions.jsonl.gz`、`trajectories.jsonl.gz`，`results/planning/README.md` 有最终测试汇总表；manifest 的命令字段已去除个人解释器路径。
+2. 最终测试已在冻结提交 `ca0c4cf` 上跑完：测试集 2000000–2000499（N=500），不要把最终测试用于调参；验证集用于确认配置，未用于选参。
 3. 继续提升时先对自由扩展的死亡案例做归因，重点看：到矿前死亡是路径/预算/绿洲补水顺序问题，还是 `village_purchase` 目标估算问题；再考虑更多路径节点、动态重规划、按公开矩阵的条件概率改进 `expected_targets`，以及无指南针/隐藏矩阵实验。
 4. 无指南针时的风暴偏移、隐藏矩阵模式尚未验证；当前 `unavoidable_death` 只适用于带指南针固定路线，不适用于 `JointAgent` 的自由路径。
-5. 这些改动都在 worktree 中未提交；需要提交或同步到主仓库前先确认范围，不要覆盖主仓库里旧的未提交 `ai/planning/` 文件。
+5. 这些改动都在 worktree 的 `codex/approx-q` 分支上；同步到主仓库前先确认范围，不要覆盖主仓库里旧的未提交 `ai/planning/` 文件。
 
 ## 7. 常用命令
 
@@ -110,6 +121,21 @@ PYTHONPYCACHEPREFIX=/private/tmp/dg-cache python3 -m ai.planning.experiments.joi
 PYTHONPYCACHEPREFIX=/private/tmp/dg-cache python3 -m ai.planning.experiments.joint_free_supply.evaluate \
   --seed-start 1000000 --seeds 1000 --model-seed 17 --split validation \
   --out ai/planning/experiments/joint_free_supply/results/free_supply_validation_1000
+
+# 最终测试（冻结版本；四个变体分别运行，--out 需新目录）
+python3 -m ai.planning.experiments.final_test --variant fixed --split test \
+  --seed-start 2000000 --seeds 500 --out runs/final-test/b-planning-v1-r17-open-test
+python3 -m ai.planning.experiments.final_test --variant adaptive --split test \
+  --seed-start 2000000 --seeds 500 --out runs/final-test/b-planning-adaptive-v1-r17-open-test
+python3 -m ai.planning.experiments.final_test --variant s1024 --split test \
+  --seed-start 2000000 --seeds 500 --out runs/final-test/b-planning-s1024-v1-r17-open-test
+python3 -m ai.planning.experiments.final_test --variant joint --split test \
+  --seed-start 2000000 --seeds 500 --out runs/final-test/b-joint-free-v1-r17-open-test
+
+# 导出正式结果（--out 需新目录）
+python3 -m ai.planning.experiments.final_export \
+  --raw runs/final-test/b-planning-v1-r17-open-test \
+  --out results/planning/b-planning-v1-r17-open-test
 ```
 
 运行实验时 `--out` 必须是不存在的新目录；固定主实验目录已有结果，需要新建目录或先换输出路径。

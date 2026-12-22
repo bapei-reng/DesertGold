@@ -1,0 +1,16 @@
+{
+  "agent": "b-joint-free-v1",
+  "split": "test",
+  "open": true,
+  "episodes_per_sec": 16.71802874696615,
+  "episodes": 500,
+  "mean_score": 5657.71,
+  "mine_count": 434,
+  "mine_rate": 0.868,
+  "mean_score_given_mine": 8038.8364055299535,
+  "gold_rate": 0.754,
+  "empty_rate": 0.068,
+  "death_rate": 0.178,
+  "timeout_rate": 0.0,
+  "mean_decision_ms": 1.7844228055772113
+}
