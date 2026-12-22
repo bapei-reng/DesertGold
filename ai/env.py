@@ -6,6 +6,9 @@ from .contracts import step_result
 
 MASK = (1 << 32) - 1
 UNITS = {"food": 10, "water": 25, "tent": 400, "compass": 100}
+BALANCED_PRICES = {"food": 10, "water": 25, "tent": 150, "compass": 60}
+BALANCED_WEIGHTS = {"food": 10, "water": 25, "tent": 140, "compass": 40}
+BALANCED_CASH = 1100
 NAMES = dict(food="食物", water="水", tent="帐篷", compass="指南针")
 CAP = dict(food=100, water=25, tent=1, compass=1)
 FIXED = {0: "base", 48: "mine", 8: "rock", 16: "rock", 29: "rock",
@@ -51,11 +54,15 @@ def _copy_history(history):
 class DesertGoldEnv:
     """Call reset before step. Only return independent, JSON-compatible observations."""
 
-    def reset(self, seed=None, open=False):
+    def reset(self, seed=None, open=False, *, rules="classic"):
         if seed is None:
             seed = secrets.randbits(32)
         if not _integer(seed) or type(open) is not bool:
             raise ValueError("Expected an integer seed and boolean open flag")
+        if rules not in ("classic", "balanced"):
+            raise ValueError("Expected classic or balanced rules")
+        self._prices = BALANCED_PRICES if rules == "balanced" else UNITS
+        self._weights = BALANCED_WEIGHTS if rules == "balanced" else UNITS
         self._seed = int(seed) & MASK
         pick = _stream(self._seed ^ 19350478)
         terrain = [FIXED.get(i, "sand") for i in range(49)]
@@ -83,11 +90,13 @@ class DesertGoldEnv:
         self._g = dict(open=open, map=terrain, day=0, pos=0, money=1000,
                        food=0, water=0, gold=0, tent=0, compass=0,
                        end="", score=None, arrival=False, history=[], extras=[])
+        if rules == "balanced":
+            self._g.update(rules=rules, money=BALANCED_CASH)
         return self.get_observation()
 
     def _mass(self):
         g = self._g
-        return g["gold"] + sum(g[k] * cost for k, cost in UNITS.items())
+        return g["gold"] + sum(g[item] * weight for item, weight in self._weights.items())
 
     def _sky(self, pos):
         return self._days[self._g["day"]][region(pos)]
@@ -103,10 +112,10 @@ class DesertGoldEnv:
         place = g["map"][g["pos"]]
         room = 1000 - self._mass()
         rate = 2 if place == "village" else 1
-        for item, unit in UNITS.items():
+        for item, weight in self._weights.items():
             if place == "base" or (place == "village" and item in ("food", "water")):
-                legal["buy"][item] = min(g["money"] // (unit * rate),
-                                         room // unit, CAP[item] - g[item])
+                legal["buy"][item] = min(g["money"] // (self._prices[item] * rate),
+                                         room // weight, CAP[item] - g[item])
         actions = legal["actions"]
         if g["day"] == 0:
             if g["food"] and g["water"]:
@@ -157,7 +166,7 @@ class DesertGoldEnv:
                     and 1 <= n <= legal["buy"].get(item, 0)):
                 raise ValueError(f"Illegal purchase: {action}")
             n = int(n)
-            cost = UNITS[item] * n * (2 if g["map"][g["pos"]] == "village" else 1)
+            cost = self._prices[item] * n * (2 if g["map"][g["pos"]] == "village" else 1)
             g["money"] -= cost
             g[item] += n
             g["extras"].append(f"购买{NAMES[item]} × {n}，支出 {cost} 元")

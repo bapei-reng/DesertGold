@@ -1,5 +1,8 @@
 extends RefCounted
 const U={"food":10,"water":25,"tent":400,"compass":100}
+const BALANCED_PRICES={"food":10,"water":25,"tent":150,"compass":60}
+const BALANCED_WEIGHTS={"food":10,"water":25,"tent":140,"compass":40}
+const BALANCED_CASH=1100
 const N={"food":"食物","water":"水","tent":"帐篷","compass":"指南针"}
 const MASK=0xffffffff
 var g={}
@@ -10,9 +13,12 @@ func pick(n,j=0):
 	x=((x^(x>>15))*(x|1))&MASK
 	x=(x^(x+((x^(x>>7))*(x|61))))&MASK
 	return int((x^(x>>14))/4294967296.0*n)
-func reset(s,o):
+func reset(s,o,rules="classic"):
 	streams=[s^19350478,0]
 	g={seed=s,open=o,map=[],matrix=[],days=[[]],drifts=[0],day=0,pos=0,money=1000,food=0,water=0,gold=0,tent=0,compass=0,end="",score=null,arrival=false,history=[],extras=[]}
+	if rules=="balanced":
+		g.rules=rules
+		g.money=BALANCED_CASH
 	var pool=[]
 	for i in 49:
 		var k={0:"base",48:"mine",8:"rock",16:"rock",29:"rock",32:"rock",40:"cliff",41:"cliff",46:"pass",47:"pass"}.get(i,"sand")
@@ -48,8 +54,13 @@ func near(i):
 	return out
 func mass():
 	var m=g.gold
-	for k in U: m+=g[k]*U[k]
+	var weights=BALANCED_WEIGHTS if g.get("rules")=="balanced" else U
+	for k in weights: m+=g[k]*weights[k]
 	return m
+func item_weight(k):
+	return BALANCED_WEIGHTS[k] if g.get("rules")=="balanced" else U[k]
+func item_price(k):
+	return (BALANCED_PRICES[k] if g.get("rules")=="balanced" else U[k])*rate()
 func price():
 	return 100-maxi(0,g.day-29)*10
 func rate():
@@ -58,10 +69,11 @@ func legal():
 	var l={moves=[],buy={},actions=[]}
 	if g.end!="": return l
 	var place=g.map[g.pos]
+	var room=1000-mass()
 	for k in U:
 		var gear=k in ["tent","compass"]
 		if place=="base" or (place=="village" and not gear):
-			l.buy[k]=min(int(g.money/(U[k]*rate())),int((1000-mass())/U[k]),(1 if gear else (25 if k=="water" else 100))-g[k])
+			l.buy[k]=min(int(g.money/item_price(k)),int(room/item_weight(k)),(1 if gear else (25 if k=="water" else 100))-g[k])
 	if g.day==0:
 		if g.food and g.water: l.actions.append("begin")
 	else:
@@ -81,8 +93,9 @@ func act(q):
 	if a=="state": return true
 	if a=="reset":
 		var s=q.get("seed",randi())
-		if not number(s) or not q.get("open",false) is bool: return false
-		reset(int(s)&MASK,q.get("open",false))
+		var rules=q.get("rules","classic")
+		if not number(s) or not q.get("open",false) is bool or rules not in ["classic","balanced"]: return false
+		reset(int(s)&MASK,q.get("open",false),rules)
 		return true
 	var l=legal()
 	var t=q.get("target")
@@ -90,7 +103,7 @@ func act(q):
 		var k=q.get("item")
 		var n=q.get("count",1)
 		if not number(n) or n<1 or n>l.buy.get(k,0): return false
-		var total=U[k]*rate()*int(n)
+		var total=item_price(k)*int(n)
 		g.money-=total
 		g[k]+=int(n)
 		g.extras.append("购买%s × %d，支出 %d 元"%[N[k],n,total])

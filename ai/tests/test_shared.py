@@ -59,6 +59,20 @@ class Rules(unittest.TestCase):
         with self.assertRaises(ValueError):
             self.env.step(dict(action="settle"))
 
+    def test_balanced_purchase_uses_separate_price_and_weight(self):
+        original = self.env.get_observation()
+        s = self.env.reset(DEMO, open=True, rules="balanced")
+        self.assertEqual((s["rules"], s["money"], s["map"]), ("balanced", 1100, original["map"]))
+        for item, count in (("tent", 1), ("compass", 1), ("food", 40), ("water", 16)):
+            s, *_ = self.env.step(dict(action="buy", item=item, count=count))
+        self.assertEqual((s["money"], s["load"], s["legal"]["buy"]["water"]), (90, 980, 0))
+        self.env.step(dict(action="begin"))
+        s, *_ = self.env.step(dict(action="move", target=1))
+        cash, load = s["money"], s["load"]
+        s, *_ = self.env.step(dict(action="buy", item="water"))
+        self.assertEqual((s["money"], s["load"]), (cash - 50, load + 25))
+        self.assertEqual(self.env.reset(DEMO, open=True), original)
+
     def test_pass_charges_once(self):
         self.env._g.update(day=7, pos=45, food=20, water=12, compass=1)
         self.env._days[7][3] = 1

@@ -15,7 +15,7 @@ func _ready():
 	art=load("res://atlas.png") if ResourceLoader.exists("res://atlas.png") and FileAccess.file_exists("res://atlas.png.import") else ImageTexture.create_from_image(Image.load_from_file("res://atlas.png"))
 	if FileAccess.file_exists(SAVE):
 		game.g=FileAccess.open(SAVE,FileAccess.READ).get_var()
-	else: game.reset(randi(),false)
+	else: game.reset(randi(),false,"balanced")
 	if "--ai" in OS.get_cmdline_user_args(): toggle()
 	else: render()
 func toggle():
@@ -142,7 +142,7 @@ func field(d,x,y,w,s):
 	n.add_theme_stylebox_override("normal",style("fffcf4","b8b19c",3))
 	return n
 func setup():
-	var d=dialog("设置新远征",314)
+	var d=dialog("设置新远征",380)
 	txt(d,22,66,"确定后将替换本局进度。同一种子和行动序列可复现同一局。",14,M)
 	txt(d,22,105,"主持人种子（整数，留空则随机）")
 	var n=field(d,22,132,454,"")
@@ -151,8 +151,14 @@ func setup():
 	var check=btn(d,22,177,325,36,"□  开局公开转移矩阵和四区初始天气",func(): pass,3)
 	check.toggle_mode=true
 	check.toggled.connect(func(on): check.text=("☑" if on else "□")+"  开局公开转移矩阵和四区初始天气")
-	var err=txt(d,22,218,"",14,"964521")
-	btn(d,22,254,94,38,"生成地图",func():
+	var balance_label="☑  平衡规则 · 开局 %d 元，装备减价减重"%game.BALANCED_CASH
+	var balance=btn(d,22,219,350,34,balance_label,func(): pass,3)
+	balance.toggle_mode=true
+	balance.set_pressed_no_signal(true)
+	balance.toggled.connect(func(on):
+		balance.text=balance_label if on else "□  经典规则 · 开局 1,000 元")
+	var err=txt(d,22,276,"",14,"964521")
+	btn(d,22,320,94,38,"生成地图",func():
 		var s=n.text.strip_edges()
 		if s!="" and (not s.is_valid_int() or s.trim_prefix("-").trim_prefix("+").length()>64):
 			err.text="请输入不超过 64 位的整数。"
@@ -160,7 +166,8 @@ func setup():
 		var v=0
 		for ch in s:
 			if ch.is_valid_int(): v=(v*10+int(ch))&0xffffffff
-		run({action="reset",seed=randi() if s=="" else v,open=check.button_pressed}),1)
+		run({action="reset",seed=randi() if s=="" else v,open=check.button_pressed,
+			rules="balanced" if balance.button_pressed else "classic"}),1)
 func shop():
 	var l=game.legal()
 	var d=dialog("采购物资",115+73*l.buy.size())
@@ -168,7 +175,8 @@ func shop():
 	var y=99
 	for k in l.buy:
 		txt(d,22,y,game.N[k],16)
-		txt(d,22,y+26,"%d 元 / %d 磅，可购 %d"%[game.U[k]*game.rate(),game.U[k],l.buy[k]],14,M)
+		var effect={"tent":" · 高温用水从 3 份降至 1 份","compass":" · 防止沙尘暴偏航"}.get(k,"")
+		txt(d,22,y+26,"%d 元 / %d 磅，可购 %d%s"%[game.item_price(k),game.item_weight(k),l.buy[k],effect],14,M)
 		var n=field(d,310,y+7,62,"1")
 		var b=btn(d,409,y+6,68,37,"买入",purchase.bind(k,n),0,l.buy[k]==0)
 		n.text_changed.connect(validate.bind(b,l.buy[k]))
@@ -225,7 +233,9 @@ func render():
 	panel.mouse_filter=Control.MOUSE_FILTER_IGNORE
 	var p=panel
 	var g=game.g
-	FileAccess.open(SAVE,FileAccess.WRITE).store_var(g)
+	var save_file=FileAccess.open(SAVE,FileAccess.WRITE)
+	if save_file:
+		save_file.store_var(g)
 	var l=game.legal()
 	box(p,0,0,1200,1120,"f3efe4")
 	box(p,0,0,1200,60,"223e33")

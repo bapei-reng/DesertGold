@@ -20,8 +20,10 @@ class GodotEnv:
     def get_score(self):
         return self.get_observation()["score"]
 
-    def reset(self, seed=None, open=False):
+    def reset(self, seed=None, open=False, *, rules="classic"):
         params = {} if seed is None else dict(seed=seed)
+        if rules != "classic":
+            params["rules"] = rules
         return self.client.act("reset", open=open, **params)
 
     def step(self, action):
