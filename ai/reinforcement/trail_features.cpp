@@ -90,11 +90,16 @@ struct Agent {
     Count hot, storm;
     double w[N];
     int pos, day, food, water, gear, money, held, t, shopping, d;
+    int compass_price = 100, tent_price = 400;
+    int compass_weight = 100, tent_weight = 400;
     bool home, reached;
     int count;
     Option best, other, sample;
     mt19937 rng;
     bool explore;
+    int supply_room(int tent) const {
+        return 1000 - compass_weight - tent_weight * tent;
+    }
     void consider(Option a) {
         a.q = 0;
         for (int i = 0; i < N; i++)
@@ -137,7 +142,7 @@ struct Agent {
                 int left = max(
                     1, int(f - shop - storm.rate * max(0, shop - known) - (shop ? wind : 0) + .5));
                 int gold = held + (shop > 12 - d ? loads + extra : 0);
-                int limit = min(25, (900 - 400 * tent - 10 * (left + df) - 50 * gold) / 25);
+                int limit = min(25, (supply_room(tent) - 10 * (left + df) - 50 * gold) / 25);
                 // A village near a full oasis cannot add ten more waters.
                 int used = shop - start + int((shop - start) * (tent ? 0 : 2 * hot.rate) + .5);
                 avail += max(0, min(dw, limit - stock + used));
@@ -155,7 +160,7 @@ struct Agent {
             int left = max(1, int(f + (shop >= 0 && shop < end ? df : 0) - end -
                                   storm.rate * (end - known) - wind + .5));
             int gold = held + (end > 12 - d ? loads + extra : 0);
-            stock = min(25, (900 - 400 * tent - 10 * left - 50 * gold) / 25);
+            stock = min(25, (supply_room(tent) - 10 * left - 50 * gold) / 25);
             start = end;
         }
         return pw;
@@ -232,13 +237,13 @@ struct Agent {
                 if (day) {
                     if (step == 0 &&
                         (water + dw > 25 || food + df > 100 ||
-                         100 + 400 * gear + 50 * held + 10 * (food + df) + 25 * (water + dw) >
-                             1000))
+                         50 * held + 10 * (food + df) + 25 * (water + dw) > supply_room(gear)))
                         continue;
                     score(l, goal, loads, n, food, water, gear, money - cost, df, dw);
                 } else {
                     for (int tent = 0; tent <= int(!cost); tent++) {
-                        int cap = 900 - 400 * tent - cost;
+                        int cash = money - compass_price - tent_price * tent - cost;
+                        int cap = min(cash, supply_room(tent));
                         int first = l.ns ? l.stops[0] : n;
                         int buy = step >= 0 && step < first ? dw : 0;
                         // Water thresholds are spaced two units apart (heat costs +2).
@@ -249,11 +254,11 @@ struct Agent {
                             int maxf = min((cap - 25 * b) / 10, 2 * n + 1 - df);
                             if (maxf < 1 || maxf <= step)
                                 continue;
-                            score(l, goal, loads, n, maxf, b, tent, cap - b * 25 - maxf * 10, df,
+                            score(l, goal, loads, n, maxf, b, tent, cash - b * 25 - maxf * 10, df,
                                   dw);
                             if (!cost)
                                 for (int h = maxf - 3; h > n; h -= 3)
-                                    score(l, goal, loads, n, h, b, tent, cap - b * 25 - h * 10, df,
+                                    score(l, goal, loads, n, h, b, tent, cash - b * 25 - h * 10, df,
                                           dw);
                         }
                     }
@@ -355,6 +360,14 @@ void output(const Option &a, double *out) {
 extern "C" {
 void *new_agent() { return new Agent(); }
 void release(void *p) { delete static_cast<Agent *>(p); }
+void configure_equipment(void *p, int compass_price, int tent_price,
+                         int compass_weight, int tent_weight) {
+    Agent &a = *static_cast<Agent *>(p);
+    a.compass_price = compass_price;
+    a.tent_price = tent_price;
+    a.compass_weight = compass_weight;
+    a.tent_weight = tent_weight;
+}
 void prepare(void *p, const int *terrain, double hot, double storm, double rh, double rs,
              const int *matrix) {
     Agent &a = *static_cast<Agent *>(p);

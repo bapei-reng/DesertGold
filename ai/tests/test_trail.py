@@ -40,6 +40,16 @@ class TrailTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             agent.select_action(DesertGoldEnv().reset(1, open=False))
 
+    def test_balanced_economy_matches_environment(self):
+        model = dict(zip(FEATURES, [-2, .7, 0, 0, .3, .1, .1, .1]))
+        agent = Trail(model, rules="balanced")
+        env = DesertGoldEnv()
+        with self.assertRaisesRegex(ValueError, "same economy"):
+            agent.select_action(env.reset(1, open=True))
+        for seed in (1, 20261124, 666666):
+            play(agent, seed, rules="balanced")
+        self.assertEqual(model, agent.state_dict())
+
     def test_zero_init_and_exact_resume(self):
         self.assertFalse(any(Trail(None).weights))
         cfg = dict(seed=17, updates=75, epsilon=.1, lr=.08, penalty=1.25, visit=.35,

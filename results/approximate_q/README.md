@@ -1,5 +1,7 @@
 # A｜近似 Q 学习
 
+**[1,100 元平衡规则交接、冻结模型与评测命令](balanced-1100/README.md)**。
+
 **[已完成的验证结果、PPT 图表与配对命令](validation-1221/README.md)**。固定条件主实验用 controlled-17，Trail 全程扩展单列。
 
 [公共记录格式](../FIELDS.md) · [回到交接清单](../README.md)
