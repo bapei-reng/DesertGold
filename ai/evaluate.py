@@ -13,10 +13,10 @@ from .env import DesertGoldEnv
 from .splits import SPLITS
 
 
-def play(agent, seed, open=True, *, observer=None):
+def play(agent, seed, open=True, *, observer=None, rules="classic"):
     env = DesertGoldEnv()
     agent.reset()
-    state = env.reset(seed, open=open)
+    state = env.reset(seed, open=open, rules=rules)
     elapsed = 0
     reached = False
     for step in range(1, 201):
@@ -55,10 +55,12 @@ def summarize(rows):
                 mean_decision_ms=sum(r["decision_ns"] for r in rows) / steps / 1e6)
 
 
-def make_agent(name, model=None):
+def make_agent(name, model=None, *, rules="classic"):
+    if rules == "balanced" and name in ("summit", "ranger", "voyager"):
+        raise ValueError("This policy still uses the classic economy")
     if name == "trail":
         from .reinforcement.trail import Trail, DEFAULT
-        return Trail(model or DEFAULT)
+        return Trail(model or DEFAULT, rules=rules)
     if name == "summit":
         from .reinforcement.summit import Summit, DEFAULT
         return Summit(model or DEFAULT)
@@ -88,8 +90,10 @@ def main():
     parser.add_argument("--agent", choices=["fixed", "return", "cash", "a", "voyager", "ranger", "summit", "trail", "b"], default="fixed")
     parser.add_argument("--model", type=Path, help="Frozen weights for a, voyager, ranger, summit or trail")
     parser.add_argument("--split", choices=SPLITS, default="validation")
+    parser.add_argument("--rules", choices=["classic", "balanced"], default="classic")
     parser.add_argument("--limit", type=int, help="first N seeds, default entire split")
     parser.add_argument("--hidden", action="store_true")
+    parser.add_argument("--require-ready", action="store_true", help="reject an integration stub")
     parser.add_argument("--csv", type=Path, help="new output file; never overwrites")
     args = parser.parse_args()
     seeds = SPLITS[args.split]
@@ -101,18 +105,23 @@ def main():
         parser.error("--model applies to --agent a, voyager, ranger, summit or trail")
     if args.agent in ("voyager", "ranger", "summit", "trail") and args.hidden:
         parser.error("This policy requires a public weather matrix")
-    agent = make_agent(args.agent, args.model)
+    if args.rules == "balanced" and args.agent in ("summit", "ranger", "voyager"):
+        parser.error("This policy still uses the classic economy")
+    agent = make_agent(args.agent, args.model, rules=args.rules)
     if getattr(agent, "placeholder", False):
+        if args.require_ready:
+            parser.error("Install the completed agent before evaluation. The selected agent is a stub.")
         print("WARNING: integration stub using the fixed baseline. No model loaded.",
               file=sys.stderr)
     if args.csv and args.csv.exists():
         parser.error("CSV already exists; choose a new filename")
     label = args.agent + ("_stub" if getattr(agent, "placeholder", False) else "")
     started = time.perf_counter()
-    rows = [dict(agent=label, split=args.split, **play(agent, seed, not args.hidden))
+    rows = [dict(agent=label, split=args.split, rules=args.rules,
+                 **play(agent, seed, not args.hidden, rules=args.rules))
             for seed in seeds]
     seconds = time.perf_counter() - started
-    report = dict(agent=label, split=args.split, open=not args.hidden,
+    report = dict(agent=label, split=args.split, rules=args.rules, open=not args.hidden,
                   episodes_per_sec=len(rows) / seconds, **summarize(rows))
     if args.csv:
         args.csv.parent.mkdir(parents=True, exist_ok=True)

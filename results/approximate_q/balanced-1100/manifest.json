@@ -1,0 +1,76 @@
+{
+  "game_rules_commit": "c61cc8f8a268bc299d33bbb43668d3c2f72d71b9",
+  "rule_set": {
+    "name": "balanced",
+    "cash": 1100,
+    "prices": {
+      "food": 10,
+      "water": 25,
+      "tent": 150,
+      "compass": 60
+    },
+    "weights": {
+      "food": 10,
+      "water": 25,
+      "tent": 140,
+      "compass": 40
+    }
+  },
+  "selected_model": "trail-43",
+  "evaluation": {
+    "split": "validation",
+    "open": true,
+    "seed_first": 1000000,
+    "seed_last": 1000999,
+    "episodes": 1000,
+    "learning": false,
+    "exploration": false
+  },
+  "extra_retest": {
+    "seed_first": 81000,
+    "seed_last": 82999
+  },
+  "extra_warm_start": {
+    "seed_first": 83000,
+    "seed_last": 84999
+  },
+  "checkpoints": {
+    "trail-17": {
+      "local_path": "runs/trail-1221/flex17/best.json",
+      "sha256": "765f7709fb0f606890d748be48df3450c4e90260336010aab0b4ccc17f347568",
+      "checkpoint_step": 80000
+    },
+    "trail-29": {
+      "local_path": "runs/trail-1221/flex29/best.json",
+      "sha256": "d45cc1887b1c3c28b99570d81b1a12e54bc0eb36a4b0d9ebad2c09ce2ab88088",
+      "checkpoint_step": 80000
+    },
+    "trail-43": {
+      "local_path": "runs/trail-1221/flex43/best.json",
+      "sha256": "ac09961daa318dee7e1fc8069949211cf0f50aa9d708b6a8bae705cf20f6f4f6",
+      "checkpoint_step": 40000
+    },
+    "a-supply-17": {
+      "local_path": "runs/tuning-1220/s-fast17/best.json",
+      "sha256": "10fc4729914d85964b6f1e31cbae35748ebb9c43d67f6b6e017bc82164ad22b6",
+      "checkpoint_step": 85000
+    },
+    "warm-dev-selected": {
+      "local_path": "runs/economy-retest/warm-1100-43/best.json",
+      "sha256": "87adea05752040d4b9b5902a3fd62b393dc9710a13ab0eff0b555e827483918a",
+      "checkpoint_step": 20000
+    },
+    "warm-final-update": {
+      "local_path": "runs/economy-retest/warm-1100-43/final.json",
+      "sha256": "0c38ea2ce827e7c3b341f84e2263f790741c1556de63b7db48989510a5fabeff",
+      "checkpoint_step": 80000
+    }
+  },
+  "archive": {
+    "retest": "runs/economy-retest/paired-1100",
+    "warm_start": "runs/economy-retest/warm-1100-43",
+    "weights_access": "Private local files held by team member A. See SHA-256 for the exact weights.",
+    "validation_notes": "Results came from the local economy adapter on the above game rules. The integrated balanced evaluator was replayed before publication.",
+    "official_test": "Pending both frozen submissions"
+  }
+}

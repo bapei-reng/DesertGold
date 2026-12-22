@@ -11,6 +11,7 @@ import weakref
 from functools import lru_cache
 from pathlib import Path
 
+from ai.env import BALANCED_PRICES, BALANCED_WEIGHTS
 from .supply import weather_rates
 
 SOURCE = Path(__file__).with_name("trail_features.cpp").resolve()
@@ -39,6 +40,7 @@ def library():
     lib = c.CDLL(str(path))
     p, ints, doubles = c.c_void_p, c.POINTER(c.c_int), c.POINTER(c.c_double)
     for fn, args, result in [(lib.new_agent, [], p), (lib.release, [p], None),
+                             (lib.configure_equipment, [p] + [c.c_int]*4, None),
                              (lib.prepare, [p, ints] + [c.c_double]*4 + [ints], None),
                              (lib.choose, [p, ints, doubles, c.c_uint, doubles], c.c_int)]:
         fn.argtypes, fn.restype = args, result
@@ -50,7 +52,10 @@ def distance(pos):
 
 
 class Trail:
-    def __init__(self, model=DEFAULT):
+    def __init__(self, model=DEFAULT, *, rules="classic"):
+        if rules not in ("classic", "balanced"):
+            raise ValueError("Expected classic or balanced rules")
+        self.rules = rules
         data = json.loads(Path(model).read_text(encoding="utf-8"))["model"] if isinstance(
             model, (Path, str)) else model
         self.weights = [0.] * len(FEATURES) if data is None else [data[k] for k in FEATURES]
@@ -59,6 +64,9 @@ class Trail:
         self.lib = library()
         self.ptr = self.lib.new_agent()
         weakref.finalize(self, self.lib.release, self.ptr)
+        if self.rules == "balanced":
+            self.lib.configure_equipment(self.ptr, BALANCED_PRICES["compass"], BALANCED_PRICES["tent"],
+                                         BALANCED_WEIGHTS["compass"], BALANCED_WEIGHTS["tent"])
         self.reset()
 
     def state_dict(self):
@@ -73,6 +81,8 @@ class Trail:
         if not self.started:
             if s["day"] or not s.get("matrix"):
                 raise ValueError("Start on day zero with public weather")
+            if s.get("rules", "classic") != self.rules:
+                raise ValueError("Trail and the game must use the same economy")
             m = tuple(map(tuple, s["matrix"]))
             terrain = (c.c_int*49)(*({"oasis": 1, "village": 2}.get(k, 0) for k in s["map"]))
             hot, storm = weather_rates(m)
