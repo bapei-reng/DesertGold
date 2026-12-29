@@ -1,0 +1,7 @@
+~$*
+*.tmp
+.DS_Store
+code/runs/native/
+code/runs/bellman_planning/native/
+code/runs/score-search/rerun/
+code/runs/score-search/recomputed/

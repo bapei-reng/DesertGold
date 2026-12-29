@@ -1,0 +1,54 @@
+{
+  "means": {
+    "classic": {
+      "mean_score": 2868.6825,
+      "mine_rate": 0.533,
+      "gold_rate": 0.4205,
+      "death_rate": 0.044,
+      "pack_tent": 0.0065,
+      "cash": 179.9325,
+      "gold_value": 3128.75
+    },
+    "balanced-direct": {
+      "mean_score": 3578.2975,
+      "mine_rate": 0.573,
+      "gold_rate": 0.461,
+      "death_rate": 0.04,
+      "pack_tent": 0.0065,
+      "cash": 287.0475,
+      "gold_value": 3691.25
+    },
+    "balanced-aligned": {
+      "mean_score": 7150.9125,
+      "mine_rate": 0.768,
+      "gold_rate": 0.715,
+      "death_rate": 0.011,
+      "pack_tent": 0.8125,
+      "cash": 276.6625,
+      "gold_value": 6984.25
+    }
+  },
+  "deltas": {
+    "direct-classic": {
+      "difference": 709.615,
+      "ci95": [
+        575.50575,
+        842.9294375
+      ]
+    },
+    "aligned-direct": {
+      "difference": 3572.615,
+      "ci95": [
+        3362.0009375,
+        3782.9248125
+      ]
+    },
+    "aligned-classic": {
+      "difference": 4282.23,
+      "ci95": [
+        4081.718,
+        4491.6353125
+      ]
+    }
+  }
+}

@@ -1,0 +1,12 @@
+config_version=5
+[application]
+config/name="沙漠掘金"
+run/main_scene="res://main.tscn"
+[display]
+window/size/viewport_width=1200
+window/size/viewport_height=800
+window/stretch/mode="canvas_items"
+[rendering]
+renderer/rendering_method="gl_compatibility"
+environment/defaults/default_clear_color=Color(0.953,0.937,0.894,1)
+

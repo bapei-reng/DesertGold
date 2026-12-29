@@ -1,0 +1,20 @@
+{
+  "mean_episode_decision_ms": 59.510500566,
+  "mean_mining_count": 2.356,
+  "death_before_mine": 66,
+  "settled_count": 411,
+  "mean_gold_returned": 114.2,
+  "mean_arrival_day": 15.15668202764977,
+  "mean_return_day": 17.870967741935484,
+  "mean_settlement_day": 32.06082725060827,
+  "fallback_rate": 0.02,
+  "tent_rate": 0.916,
+  "via_village_rate": 0.584,
+  "via_oasis_rate": 0.864,
+  "mean_planning_ms": 59.43960562045686,
+  "mean_path_len": 12.888,
+  "mean_planned_mines": 2.404081632653061,
+  "mean_planned_food": 35.48367346938775,
+  "mean_planned_water": 5.724489795918367,
+  "mean_plan_count": 506.386
+}

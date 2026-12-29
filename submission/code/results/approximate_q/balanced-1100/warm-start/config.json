@@ -1,0 +1,31 @@
+{
+  "updates": 80000,
+  "every": 20000,
+  "games": 1000,
+  "seed": 43,
+  "lr": 0.018,
+  "epsilon": 0.018,
+  "penalty": 1.25,
+  "visit": 0.35,
+  "gold": 0.08,
+  "rules": {
+    "name": "balanced",
+    "cash": 1100,
+    "prices": {
+      "food": 10,
+      "water": 25,
+      "tent": 150,
+      "compass": 60
+    },
+    "weights": {
+      "food": 10,
+      "water": 25,
+      "tent": 140,
+      "compass": 40
+    }
+  },
+  "warm_start": "runs\\trail-1221\\flex43\\best.json",
+  "warm_start_step": 40000,
+  "warm_start_sha256": "ac09961daa318dee7e1fc8069949211cf0f50aa9d708b6a8bae705cf20f6f4f6",
+  "source": "3fb975178aef152645196dc9dc412e4ea522fa65e4df3ed54f60f46a5445b934"
+}

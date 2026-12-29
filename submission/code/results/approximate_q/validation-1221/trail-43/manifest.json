@@ -1,0 +1,106 @@
+{
+  "schema_version": 1,
+  "run_id": "trail-1221-flex-validation-43",
+  "agent": "a",
+  "variant": "trail",
+  "model_version": "linear-travel-q",
+  "source_commit": "a31d6c716b794db8fcd59c5dd196cec92f52a371",
+  "rules_commit": "20d589285d8b07f75d4d0194d38ef4047a3bf25b",
+  "split_version": 1,
+  "started_at": "2026-12-21T01:34:07.221+00:00",
+  "finished_at": "2026-12-21T01:34:31.727+00:00",
+  "dirty_tree": true,
+  "environment": {
+    "python_version": "3.12.4",
+    "dependencies": "Python standard library and g++ (C++17)"
+  },
+  "training": {
+    "training_rng": 43,
+    "seed_first": 100000,
+    "seed_last": 999999,
+    "loss_definition": "0.5 TD error squared",
+    "reward_scale": 0.0001,
+    "target_updates": 120000,
+    "completed_updates": 120000,
+    "checkpoint_step": 120000,
+    "observed_at": null,
+    "duration_seconds": null,
+    "hyperparameters": {
+      "updates": 120000,
+      "seed": 43,
+      "games": 500,
+      "every": 40000,
+      "epsilon": 0.035,
+      "lr": 0.085,
+      "penalty": 1.25,
+      "visit": 0.35,
+      "gold": 0.08,
+      "source": "d35dd71c13e0a0c7f9f25e70cdddad0557e0c05b3bdb8099fb2d8014eed744cb",
+      "gamma": 1,
+      "initialization": "zero",
+      "tie_break": "first candidate",
+      "epsilon_floor": 0.001
+    },
+    "features": [
+      "exposure",
+      "covered_assets",
+      "safe_cash",
+      "safe",
+      "safe_visit",
+      "safe_gold",
+      "supply_uncertainty",
+      "extra_load_margin"
+    ]
+  },
+  "validation": {
+    "seed_first": 50000,
+    "seed_last": 50499,
+    "selection_rule": "development mean minus 18000 times death rate above .04",
+    "chosen_step_or_candidate": 40000,
+    "mean_score": 2960.6
+  },
+  "evaluation": {
+    "split": "validation",
+    "open": true,
+    "seed_first": 1000000,
+    "seed_last": 1000999,
+    "episodes": 1000,
+    "evaluation_rng": null,
+    "exploration_enabled": false,
+    "learning_enabled": false,
+    "pack": "Q-selected with compass",
+    "route_rule": "Q-selected monotone corridors",
+    "refill_rule": "refill whenever legal",
+    "decision_scope": "pack, travel, turn, trade, mining, return",
+    "timing_scope": "select_action only, including common actions, excluding trace I/O"
+  },
+  "commands": {
+    "train_or_solve": "python -m ai.reinforcement.trail_train --run runs/trail-1221/flex43 --updates 120000 --games 500 --every 40000 --visit .35 --penalty 1.25 --epsilon .035 --seed 43 --lr .085",
+    "resume": "python -m ai.reinforcement.trail_train --run runs/trail-1221/flex43 --resume",
+    "evaluate": "python -m ai.reinforcement.trail_report --run runs/trail-1221/flex43 --split validation --out runs/trail-1221/flex-validation-43",
+    "replay": null
+  },
+  "artifacts": {
+    "config_path": "config.json",
+    "config_sha256": "ebf2dfa49572d261ec54ae15958b547a376430164d09b294cc76086898719ed7",
+    "frozen_model_path": "runs/trail-1221/flex43/best.json",
+    "frozen_model_sha256": "ac09961daa318dee7e1fc8069949211cf0f50aa9d708b6a8bae705cf20f6f4f6",
+    "archive_location": "runs/trail-1221/flex43",
+    "log_path": "runs/trail-1221/flex43/updates.jsonl",
+    "outputs": [
+      "audit.json",
+      "config.json",
+      "development.csv",
+      "episode_details.csv",
+      "episodes.csv",
+      "mine_example.csv",
+      "summary.json",
+      "voyages.csv"
+    ]
+  },
+  "trace_coverage": "All actions, all stage choices, raw Q contrasts at the mine",
+  "missing_fields": null,
+  "notes": null,
+  "code_for_reproduction": "d6c003f9700fa3ac064b28855c06b8bdb1552455",
+  "public_copy": "Validation only. Full logs, weights, hardware details and action traces omitted. Regenerate with the commands here or request the frozen model from A."
+}

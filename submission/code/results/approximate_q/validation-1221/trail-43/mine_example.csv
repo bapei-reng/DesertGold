@@ -1,0 +1,4 @@
+﻿seed,step_index,day,pos,food,water,gold,weather,choice,value_mine,value_return,value_unit
+1000006,19,15,48,16,13,0,0,mine,0.768136845788911,0.1928794271369342,"training reward (shaped, raw score / 10000)"
+1000006,20,16,48,14,11,50,0,mine,0.6610348568444914,0.535240102405213,"training reward (shaped, raw score / 10000)"
+1000006,21,17,48,12,9,100,0,return,0.11766975485316321,0.6108601840641534,"training reward (shaped, raw score / 10000)"

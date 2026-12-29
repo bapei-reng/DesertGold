@@ -1,5 +1,7 @@
 # 沙漠掘金 | Godot 4.5
 
+**CS181 期末项目**　[整理后的完整代码](submission/code/) · [四人报告上传区](submission/report/) · [详细分工](submission/report/ASSIGNMENTS.md) · [合稿区](submission/report/final/) · [复现与打包](submission/)
+
 **AI 开发入口**　[安装与自测、A/B 接入、离线评测](ai/README.md) · [双人分工与实验约定](AI_COLLABORATION.md)
 
 在仓库根目录运行 `python -m ai.smoke` 可离线检查公共接口。Python 3.10+，无需启动游戏或安装第三方包。

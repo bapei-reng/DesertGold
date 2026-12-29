@@ -1,0 +1,1 @@
+{"updates": 100000, "features": "supply", "seed": 29, "lr": 0.035, "epsilon": 0.6, "epsilon_end": 0.03, "validate_every": 5000, "validation_games": 1000, "split_version": 1}

@@ -1,0 +1,19 @@
+{
+  "rules": "balanced",
+  "purchase": "food=40,water=20,compass=1,tent=0",
+  "model_seed": 17,
+  "seed_start": 1000000,
+  "episodes": 1000,
+  "samples": 256,
+  "horizon": 3,
+  "method": "adaptive",
+  "mean_score": -2817.8,
+  "gold_rate": 0.329,
+  "empty_rate": 0.151,
+  "death_rate": 0.52,
+  "timeout_rate": 0.0,
+  "reached_rate": 0.916,
+  "death_before_mine": 84,
+  "mean_mining_days": 0.634,
+  "mean_mine_decision_ms": 6.3729211974193545
+}
