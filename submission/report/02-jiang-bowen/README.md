@@ -1,6 +1,15 @@
 # 姜博文 · 近似 Q 学习、特征、消融与迁移
 
-对应章节 3。可直接把可编辑稿件、配图和引用来源上传到这个目录。
+[阅读英文报告（PDF）](section-3.pdf) · [下载可编辑稿（Word）](section-3.docx) · [下载图表、数据及复现材料（ZIP）](section-3-figures-and-data.zip)
+
+第 1–2 页为第 3 节正文，第 3 页为技术补充，包含 Trail 的特征权重、训练参数和一局决策示例。
+
+| 图号 | 内容 | 高清图片 | 矢量图 |
+|---|---|---|---|
+| Figure 3.1 | 三个训练种子的开发曲线与矿点决策对照 | [PNG](figures/figure-3-1.png) | [PDF](figures/figure-3-1.pdf) |
+| Figure 3.2 | 第 1,000,006 号场景中的采矿与返程决策 | [PNG](figures/figure-3-2.png) | [PDF](figures/figure-3-2.pdf) |
+
+## 原分工与核对清单
 
 [返回分工表](../) · [打开代码及实验数据](../../code/)
 
