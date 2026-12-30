@@ -1,0 +1,108 @@
+{
+  "run_id": "b-joint-free-v1-r17-open-test",
+  "agent": "b-joint-free-v1",
+  "variant": "joint-free-samples-64",
+  "description": "separate free-purchase/route extension under balanced rules",
+  "rules_commit": "c61cc8f8a268bc299d33bbb43668d3c2f72d71b9",
+  "source_commit": "ca0c4cf63436f400d98faa478a7d057fea4ae0fd",
+  "dirty_tree": false,
+  "started_at": "2026-12-22T08:19:29+00:00",
+  "finished_at": "2026-12-22T08:19:59+00:00",
+  "duration_seconds": 29.90783229097724,
+  "environment": {
+    "python_version": "3.14.10 | packaged by conda-forge | (main, Oct 26 2026, 11:32:16) [Clang 20.1.8 ]",
+    "dependencies": {
+      "python": "3.14.10",
+      "third_party": "none (standard library only)"
+    },
+    "os": "macOS-26.7.3-arm64-arm-64bit-Mach-O",
+    "cpu": "arm64 (10 logical CPUs)",
+    "gpu": null
+  },
+  "config": {
+    "run_id": "b-joint-free-v1-r17-open-test",
+    "agent": "b-joint-free-v1",
+    "variant": "joint-free-samples-64",
+    "description": "separate free-purchase/route extension under balanced rules",
+    "rules": {
+      "name": "balanced",
+      "starting_cash": 1100,
+      "prices": {
+        "food": 10,
+        "water": 25,
+        "tent": 150,
+        "compass": 60
+      },
+      "weights": {
+        "food": 10,
+        "water": 25,
+        "tent": 140,
+        "compass": 40
+      },
+      "gold_price": "100 - 10 * max(0, day - 29)",
+      "death_score": -10000,
+      "timeout_score": 0
+    },
+    "agent_config": {
+      "class": "ai.planning.joint_agent.JointAgent",
+      "samples": 64,
+      "pre_samples": 8,
+      "top": 32,
+      "max_mines": 6,
+      "model_seed": 17,
+      "zf": 2.0,
+      "zw": 2.0,
+      "tents": [
+        0,
+        1
+      ]
+    },
+    "split": "test",
+    "open": true,
+    "seed_first": 2000000,
+    "seed_last": 2000499,
+    "episodes": 500
+  },
+  "hyperparameters": {
+    "class": "ai.planning.joint_agent.JointAgent",
+    "samples": 64,
+    "pre_samples": 8,
+    "top": 32,
+    "max_mines": 6,
+    "model_seed": 17,
+    "zf": 2.0,
+    "zw": 2.0,
+    "tents": [
+      0,
+      1
+    ]
+  },
+  "validation": {
+    "split": "validation",
+    "seed_first": 1000000,
+    "seed_last": 1000999,
+    "episodes": 1000,
+    "mean_score": 6324.76,
+    "death_rate": 0.139,
+    "source": "ai/planning/experiments/joint_free_supply/results/free_supply_validation_1000/summary.json"
+  },
+  "evaluation": {
+    "pack": "free day-0 purchase chosen by the planner under balanced prices",
+    "route_rule": "day-0 path via at most two villages/oases chosen by the planner; return along the same path",
+    "refill_rule": "oasis refill when legal; village food/water purchase at twice base price by the plan rule",
+    "decision_scope": "day-0 plan jointly chooses purchase, tent, route and mine count; execution is fixed after day 0",
+    "timing_scope": "sum of select_action nanoseconds per episode; mean_decision_ms in summary divides by all steps",
+    "split": "test",
+    "open": true,
+    "seed_first": 2000000,
+    "seed_last": 2000499,
+    "episodes": 500,
+    "evaluation_rng": 17,
+    "exploration_enabled": false,
+    "learning_enabled": false
+  },
+  "command": "python -m ai.planning.experiments.final_test --variant joint --split test --seed-start 2000000 --seeds 500 --out runs/final-test/b-joint-free-v1-r17-open-test",
+  "trace_coverage": "all episodes; full raw trajectories; every mine decision including forced returns",
+  "missing_fields": "training logs and weights are null (deterministic planning solver); expected_food_used, expected_water_used and expected_settlement_day are null because the planner does not estimate them",
+  "notes": "Balanced rules. Fixed-condition variants keep the common pack, route, and no village purchases; the joint variant is a separate free-purchase/route extension and is not a same-condition gain."
+}

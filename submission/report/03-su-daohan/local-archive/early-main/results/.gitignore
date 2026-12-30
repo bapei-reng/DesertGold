@@ -1,0 +1,10 @@
+# Keep full training logs, restart state and local model files out of public runs.
+updates.jsonl
+latest.json
+best.json
+final.json
+*.pkl
+*.npz
+*.npy
+*.tmp
+__pycache__/

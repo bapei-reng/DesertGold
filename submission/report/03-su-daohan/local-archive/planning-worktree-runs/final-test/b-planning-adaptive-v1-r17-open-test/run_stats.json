@@ -1,0 +1,10 @@
+{
+  "mean_episode_decision_ms": 8.361251494,
+  "mean_mining_count": 0.682,
+  "death_before_mine": 48,
+  "settled_count": 254,
+  "mean_gold_returned": 30.8,
+  "mean_arrival_day": 15,
+  "mean_return_day": 15.754424778761061,
+  "mean_settlement_day": 30.212598425196852
+}

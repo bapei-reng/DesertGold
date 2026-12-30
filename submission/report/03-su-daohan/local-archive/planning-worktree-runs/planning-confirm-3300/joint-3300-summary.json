@@ -1,0 +1,17 @@
+{
+  "episodes": 3300,
+  "mean_score": 5846.331818181819,
+  "mine_count": 2936,
+  "mine_rate": 0.8896969696969697,
+  "mean_score_given_mine": 7810.931539509536,
+  "gold_rate": 0.7633333333333333,
+  "empty_rate": 0.06909090909090909,
+  "death_rate": 0.16757575757575757,
+  "timeout_rate": 0.0,
+  "mean_decision_ms": 2.2762921364439697,
+  "config": "b-joint-free-v1: samples=64, pre=8, top=32, max_mines=6, seed=17, zf=2, zw=2, tents=0/1",
+  "seeds": "ai/bellman_planning/confirm-seeds.csv",
+  "n_seeds": 3300,
+  "mean_planning_ms": 76.88831987060607,
+  "wall_seconds": 254.66562400001567
+}

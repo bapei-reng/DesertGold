@@ -1,0 +1,74 @@
+{
+  "schema_version": 1,
+  "run_id": null,
+  "agent": null,
+  "variant": null,
+  "model_version": null,
+  "source_commit": null,
+  "rules_commit": null,
+  "split_version": null,
+  "started_at": null,
+  "finished_at": null,
+  "dirty_tree": null,
+  "environment": {
+    "python_version": null,
+    "dependencies": null,
+    "os": null,
+    "cpu": null,
+    "gpu": null
+  },
+  "training": {
+    "training_rng": null,
+    "seed_first": null,
+    "seed_last": null,
+    "loss_definition": null,
+    "reward_scale": null,
+    "target_updates": null,
+    "completed_updates": null,
+    "checkpoint_step": null,
+    "observed_at": null,
+    "duration_seconds": null,
+    "hyperparameters": {},
+    "features": []
+  },
+  "validation": {
+    "seed_first": null,
+    "seed_last": null,
+    "selection_rule": null,
+    "chosen_step_or_candidate": null,
+    "mean_score": null
+  },
+  "evaluation": {
+    "split": null,
+    "open": null,
+    "seed_first": null,
+    "seed_last": null,
+    "episodes": null,
+    "evaluation_rng": null,
+    "exploration_enabled": null,
+    "learning_enabled": null,
+    "pack": null,
+    "route_rule": null,
+    "refill_rule": null,
+    "decision_scope": null,
+    "timing_scope": null
+  },
+  "commands": {
+    "train_or_solve": null,
+    "resume": null,
+    "evaluate": null,
+    "replay": null
+  },
+  "artifacts": {
+    "config_path": null,
+    "config_sha256": null,
+    "frozen_model_path": null,
+    "frozen_model_sha256": null,
+    "archive_location": null,
+    "log_path": null,
+    "outputs": []
+  },
+  "trace_coverage": null,
+  "missing_fields": null,
+  "notes": null
+}

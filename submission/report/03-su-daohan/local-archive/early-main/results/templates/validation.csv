@@ -1,0 +1,1 @@
+step,episode,pre_mine_failures,time,episodes,mean_score,mine_count,mine_rate,mean_score_given_mine,gold_rate,empty_rate,death_rate,timeout_rate,mean_decision_ms,candidate_id
